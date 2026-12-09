@@ -16,6 +16,8 @@ permissions:
 
 env:
   RACK_SDK_VERSION: 2.6.6
+  # Any compiler warning fails the build.
+  EXTRA_FLAGS: -Werror
 
 jobs:
   linux-windows:

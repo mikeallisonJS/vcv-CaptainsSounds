@@ -71,7 +71,6 @@ namespace captainssounds {
             double tune;
             double acr;
             double resQuad;
-            int poles = 4;
         };
     }  // namespace filters
 }  // namespace captainssounds

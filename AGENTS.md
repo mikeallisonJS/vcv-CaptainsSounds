@@ -54,7 +54,8 @@ Only Mike posts there; it is a public thread with an outside maintainer.
 `.github/workflows/build.yml` (**Build**) runs on every push and PR to `main`. It builds all four platforms against
 the 2.6.6 SDKs (lin-x64 and win-x64 with GCC/MinGW-w64 in Arch Linux, mac-x64 and mac-arm64 with Apple clang on
 macOS) and uploads each `.vcvplugin` as an artifact. **All four Build jobs must be green before a PR asks for
-review.** A new compiler warning is a failure in spirit too: fix it, don't ignore it.
+review.** CI builds with `EXTRA_FLAGS=-Werror`, so a warning from any of the four compilers fails it; fix the
+code, don't silence the warning. Reproduce locally with `make EXTRA_FLAGS=-Werror`.
 
 When the Library toolchain moves (new SDK, new GCC/clang), update `RACK_SDK_VERSION` and the container tag in the
 workflow and the SDK version above.
