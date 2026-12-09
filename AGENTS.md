@@ -9,9 +9,9 @@ A Rack 2 plugin builds against the **Rack SDK for the target platform**. There i
 not interchangeable:
 
 ```sh
-# platform: lin-x64 | win-x64 | mac-x64 | mac-arm64
-curl -fsSLO https://vcvrack.com/downloads/Rack-SDK-2.6.6-<platform>.zip
-unzip Rack-SDK-2.6.6-<platform>.zip            # unpacks to ./Rack-SDK
+PLATFORM=lin-x64                              # or win-x64, mac-x64, mac-arm64
+curl -fsSLO "https://vcvrack.com/downloads/Rack-SDK-2.6.6-$PLATFORM.zip"
+unzip "Rack-SDK-2.6.6-$PLATFORM.zip"          # unpacks to ./Rack-SDK
 export RACK_DIR=/absolute/path/to/Rack-SDK
 make dep                                      # fetches MoogLadders into dep/ (needs network, wget, unzip)
 make dist                                     # -> dist/CaptainsSounds-<version>-<platform>.vcvplugin
@@ -39,8 +39,10 @@ make clean && make cleandep && make dep && make dist
 
 So:
 
-- The `Makefile` must never look at the host OS (`uname`) or check which SDK files exist. A Windows or Mac SDK has no
-  `libRack.so`, and the build host is always Linux. v2.0.0 was dropped from the Library for exactly this (#53).
+- The `Makefile` must never look at the host OS (`uname`), and must never validate the SDK or stop the build based on
+  which SDK files exist. A Windows or Mac SDK has no `libRack.so`, and the build host is always Linux. v2.0.0 was
+  dropped from the Library for exactly this (#53). The one file test allowed is the optional `./Rack-SDK` default,
+  which only applies when `RACK_DIR` is unset (the Library always sets it) and never errors.
 - `make dep` must work after `make cleandep` (an empty `dep/`), with nothing but the SDK's `dep.mk` tools.
   Dependencies are downloaded pinned to a commit and checked with `$(SHA256)`.
 - Don't add shared-library dependencies or host-specific link flags; link static code into the plugin.
@@ -63,13 +65,15 @@ workflow and the SDK version above.
 ## Code conventions
 
 - C++17, `.clang-format` (Chromium, 4-space indent, no column limit). Keep edits minimal and in the existing style.
-- Everything lives in `namespace captainssounds`; reuse helpers in `src/captainssounds.hpp` and `src/dsp.hpp`
+- Everything lives in `namespace captainssounds` except the plugin glue (`pluginInstance`, `init`, the `modelX`
+  globals), which is at global scope; reuse helpers in `src/captainssounds.hpp` and `src/dsp.hpp`
   (`clamp10VUnipolar`, `clamp10VBipolar`, `clamp5VBipolar`, `decimalToHz`/`hzToDecimal`, `EQParamQuantity`).
 - Modules derive from `CSModule` (`src/CSModule.hpp`); widgets from `CSModuleWidget` / `CSSplitModuleWidget`
   (`addScrews`, `addParamKnob`, `addParamKnobWithInput`, `addInputJack`, `addOutputJack`). Set `hp` before layout.
 - Enums `ParamIds`, `InputIds`, `OutputIds`, `LightIds` with `NUM_*` terminators; `config(...)`, `configParam(...)`.
-- A new module needs all of: `src/X.hpp`/`src/X.cpp` (DSP + widget, `Model* modelX = createModel<X, XWidget>("X")`),
-  `res/X.svg`, `p->addModel(modelX)` in `src/plugin.cpp`, an entry in `plugin.json`, and a green Build.
+- A new module needs all of: `src/X.hpp`/`src/X.cpp` (DSP + widget, and `Model* modelX = createModel<X, XWidget>("X")`
+  at global scope in `X.cpp`), `extern Model* modelX;` in `src/plugin.hpp`, `res/X.svg`, `p->addModel(modelX)` in
+  `src/plugin.cpp`, an entry in `plugin.json`, and a green Build.
 - Module behaviour and DSP are user-facing: patches saved in Rack depend on param/port order and slugs. Never reorder
   enums or rename slugs; a behaviour change bumps the version.
 - `make`-centric: no npm/yarn/pnpm here.
