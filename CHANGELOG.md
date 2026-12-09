@@ -1,6 +1,9 @@
 ### 2.0.0
 - Update to VCV Rack SDK 2.0 pre-release
 - Remove DBug for now due to crashes with new SDK.
+- Build with the VCV Library's cross-compiling toolchain: drop the Makefile's host-OS SDK check (#53), use the
+  standard `RACK_DIR`, and pin the MoogLadders download to a commit with a checksum.
+- Build all four platforms (lin-x64, win-x64, mac-x64, mac-arm64) in CI against Rack SDK 2.6.6.
 
 ### 1.0.7
 - Fix Dbug crashes on 3rd party non-CSModule modules

@@ -1,0 +1,102 @@
+name: Build
+
+# Builds the plugin for every platform the VCV Library ships (lin-x64, win-x64,
+# mac-x64, mac-arm64) against the per-platform Rack SDK, the same way the Library
+# does: RACK_DIR=<platform SDK> make dep && make dist. Each job uploads its .vcvplugin.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  RACK_SDK_VERSION: 2.6.6
+
+jobs:
+  linux-windows:
+    name: ${{ matrix.platform }}
+    runs-on: ubuntu-24.04
+    # Arch Linux, like the Library build host: GCC 16 and MinGW-w64 GCC 16.
+    container: archlinux:base-devel-20261206.0.635019
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: lin-x64
+            packages: ""
+            cc: gcc
+            cxx: g++
+            strip: strip
+          - platform: win-x64
+            packages: mingw-w64-gcc
+            cc: x86_64-w64-mingw32-gcc
+            cxx: x86_64-w64-mingw32-g++
+            strip: x86_64-w64-mingw32-strip
+    steps:
+      - name: Install build tools
+        run: pacman -Syu --noconfirm --needed git jq unzip wget zstd ${{ matrix.packages }}
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Get Rack SDK
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/sdk.zip" "https://vcvrack.com/downloads/Rack-SDK-${RACK_SDK_VERSION}-${{ matrix.platform }}.zip"
+          unzip -q "$RUNNER_TEMP/sdk.zip" -d "$RUNNER_TEMP"
+
+      - name: Build
+        env:
+          CC: ${{ matrix.cc }}
+          CXX: ${{ matrix.cxx }}
+          STRIP: ${{ matrix.strip }}
+        run: |
+          export RACK_DIR="$RUNNER_TEMP/Rack-SDK"
+          make cleandep
+          make dep
+          make -j"$(nproc)" dist
+          ls -l dist/*-${{ matrix.platform }}.vcvplugin
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.platform }}
+          path: dist/*.vcvplugin
+          if-no-files-found: error
+
+  mac:
+    name: ${{ matrix.platform }}
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: mac-x64
+            target: x86_64-apple-darwin
+          - platform: mac-arm64
+            target: arm64-apple-darwin
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Get Rack SDK
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/sdk.zip" "https://vcvrack.com/downloads/Rack-SDK-${RACK_SDK_VERSION}-${{ matrix.platform }}.zip"
+          unzip -q "$RUNNER_TEMP/sdk.zip" -d "$RUNNER_TEMP"
+
+      - name: Build
+        env:
+          CROSS_COMPILE: ${{ matrix.target }}
+        run: |
+          export RACK_DIR="$RUNNER_TEMP/Rack-SDK"
+          make cleandep
+          make dep
+          make -j"$(sysctl -n hw.ncpu)" dist
+          ls -l dist/*-${{ matrix.platform }}.vcvplugin
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.platform }}
+          path: dist/*.vcvplugin
+          if-no-files-found: error
