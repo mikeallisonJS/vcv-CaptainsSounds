@@ -44,12 +44,12 @@ void Dip::process(const ProcessArgs& args) {
 
     // Debug messages
     if (dBugConnected() && isDBugRefresh()) {
-        sprintf(debugMsg[0], "LP Param: %f", lpParam);
-        sprintf(debugMsg[1], "LP Freq: %f", lpFrequency);
-        sprintf(debugMsg[2], "HP Param: %f", hpParam);
-        sprintf(debugMsg[3], "HP Freq: %f", hpFrequency);
-        sprintf(debugMsg[4], "Input Voltage: %f", inputV);
-        sprintf(debugMsg[5], "Output Voltage: %f", outputV);
+        snprintf(debugMsg[0], sizeof(debugMsg[0]), "LP Param: %f", lpParam);
+        snprintf(debugMsg[1], sizeof(debugMsg[1]), "LP Freq: %f", lpFrequency);
+        snprintf(debugMsg[2], sizeof(debugMsg[2]), "HP Param: %f", hpParam);
+        snprintf(debugMsg[3], sizeof(debugMsg[3]), "HP Freq: %f", hpFrequency);
+        snprintf(debugMsg[4], sizeof(debugMsg[4]), "Input Voltage: %f", inputV);
+        snprintf(debugMsg[5], sizeof(debugMsg[5]), "Output Voltage: %f", outputV);
 
         sendToDBug(debugMsg);
     }

@@ -46,8 +46,6 @@ namespace captainssounds {
             configParam(UNI_PARAM, 0.00f, 10.00f, 10.f, "10V Uni-polar Voltage", "%");
             configParam(BI_PARAM, -5.00f, 5.00f, 0.f, "5V Bi-polar Voltage", "%");
             lightDivider.setDivision(16);
-            outputs[UNI_OUTPUT].setChannels(NUM_POLY_CHANNELS);
-            outputs[BI_OUTPUT].setChannels(NUM_POLY_CHANNELS);
         }
 
         void process(const ProcessArgs& args) override;

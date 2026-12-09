@@ -1,27 +1,17 @@
-# Resolve RACK_DIR if not provided
-ifndef RACK_DIR
-  # Prefer Rack-SDK in project root if present
-  ifneq (,$(wildcard Rack-SDK/plugin.mk))
-    RACK_DIR := Rack-SDK
-  else
-    # Fallback to two directories above (typical when building inside Rack/plugins)
-    RACK_DIR := ../..
-  endif
+# Rack SDK location.
+# The VCV Library cross-compiles every platform on GNU/Linux and sets RACK_DIR to
+# the SDK for the target platform, so nothing here may depend on the host OS.
+# Without RACK_DIR, use ./Rack-SDK if present, otherwise the standard ../.. (plugin
+# checked out inside Rack/plugins).
+ifneq (,$(wildcard Rack-SDK/plugin.mk))
+RACK_DIR ?= Rack-SDK
 endif
+RACK_DIR ?= ../..
 
-# Validate SDK matches host platform
-UNAME_S := $(shell uname -s)
-ifeq ($(UNAME_S),Darwin)
-  EXPECTED_RACK_LIB := $(RACK_DIR)/libRack.dylib
-else
-  EXPECTED_RACK_LIB := $(RACK_DIR)/libRack.so
-endif
-
-ifeq (,$(wildcard $(EXPECTED_RACK_LIB)))
-  $(error Rack SDK at '$(abspath $(RACK_DIR))' does not contain '$(notdir $(EXPECTED_RACK_LIB))' (host: $(UNAME_S)). Point RACK_DIR to the correct platform SDK.)
-endif
-
-moogFilters := dep/MoogLadders-master/src
+# MoogLadders (header-only use), pinned so every build gets the same source.
+MOOGLADDERS_COMMIT := fd147415573e723ba102dfc63dc46af0b7fe55b9
+MOOGLADDERS_SHA256 := 687351d86579762c57240a1acc7632c33bf8ed51ab9582da8ebbe925936d4873
+moogFilters := dep/MoogLadders-$(MOOGLADDERS_COMMIT)/src
 
 # FLAGS will be passed to both the C and C++ compiler
 FLAGS += -I$(moogFilters)
@@ -46,8 +36,9 @@ OBJECTS +=
 DEPS += $(moogFilters)
 
 $(moogFilters):
-	cd dep && $(WGET) https://github.com/mikeallisonJS/MoogLadders/archive/master.zip
-	cd dep && $(UNZIP) ./master.zip
+	cd dep && $(WGET) https://github.com/mikeallisonJS/MoogLadders/archive/$(MOOGLADDERS_COMMIT).zip
+	cd dep && $(SHA256) $(MOOGLADDERS_COMMIT).zip $(MOOGLADDERS_SHA256)
+	cd dep && $(UNZIP) $(MOOGLADDERS_COMMIT).zip
 
 # Include the Rack plugin Makefile framework
 include $(RACK_DIR)/plugin.mk

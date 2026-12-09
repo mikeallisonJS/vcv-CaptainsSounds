@@ -1,6 +1,6 @@
 # Captain's Sounds VCV Rack Modules
 
-![Release](https://github.com/captainssounds/vcv-CaptainsSounds/workflows/Release/badge.svg) ![Development](https://github.com/captainssounds/vcv-CaptainsSounds/workflows/Development/badge.svg?branch=master)
+[![Build](https://github.com/mikeallisonJS/vcv-CaptainsSounds/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/mikeallisonJS/vcv-CaptainsSounds/actions/workflows/build.yml)
 
 ![screeshot](./images/vcv523.png)
 
@@ -86,8 +86,6 @@ Bug reports and feedback are welcome: please use the [issue tracker](https://git
 
 ## Acknowledgements
 
-The Github Actions auto-build scripts under [.github/](.github) are originally from [SubmarineFree](https://github.com/david-c14/SubmarineFree) -- thanks @david-c14 and @dewb -- find a detailed explanation [here](https://github.com/david-c14/SubmarineFree/wiki/Cross-compiling-using-github-actions).
-
 The Moog Ladder filter dependency is provided by @ddiakopoulos under "The Unlicense" license. The original source code can be found [here](https://github.com/ddiakopoulos/MoogLadders).
 
 Special thanks to [curlymorphic](https://github.com/curlymorphic) for finally resolving the pesky crashes caused by DBug and some 3rd party modules
@@ -98,29 +96,19 @@ Please visit [captainofbass.com/donate](https://captainofbass.com/donate) to don
 
  If you wish to become an official sponsor, please email [mike@captainssounds.com](mailto:mike@captainssounds.com) for more information.
 
-## macOS development
+## Building
 
-Prereqs:
-
-- Install Xcode Command Line Tools
-- Download and unzip the Rack SDK (2.x) somewhere on disk and set the environment variable once in your shell profile:
+Download the Rack SDK for your platform (`Rack-SDK-2.6.6-<lin-x64|win-x64|mac-x64|mac-arm64>.zip` from
+[vcvrack.com/downloads](https://vcvrack.com/downloads/)), unzip it, and point `RACK_DIR` at it. On macOS, install the
+Xcode Command Line Tools first.
 
 ```sh
 export RACK_DIR=/absolute/path/to/Rack-SDK
+make dep       # fetch the MoogLadders dependency into dep/
+make install   # build and install into your local Rack plugins folder
+make dist      # build dist/CaptainsSounds-<version>-<platform>.vcvplugin
 ```
 
-Build and install to your local Rack plugins folder:
-
-```sh
-cd /Users/mike/Development/vcv-CaptainsSounds
-make install
-```
-
-Create a distributable zip:
-
-```sh
-cd /Users/mike/Development/vcv-CaptainsSounds
-make dist
-```
+See [AGENTS.md](AGENTS.md) for how the VCV Library cross-compiles the plugin and what CI checks.
 
 VS Code tasks are provided for macOS: select "Build (macOS) - install to Rack plugin folder" from the Run and Debug panel or from the command palette.

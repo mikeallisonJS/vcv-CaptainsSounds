@@ -1,0 +1,81 @@
+# AGENTS.md
+
+Captain's Sounds: a VCV Rack 2 plugin (C++17). Modules: Blanks (901/902/904/908), Dip (filter), Nip (clipper),
+IMO/MIO (poly mults), Pow (voltage source), VBNO (oscillator). DBug is in `src/` but not registered (crashes, #39).
+
+## Building
+
+A Rack 2 plugin builds against the **Rack SDK for the target platform**. There is one SDK per platform, and they are
+not interchangeable:
+
+```sh
+# from the repo root
+PLATFORM=lin-x64                              # or win-x64, mac-x64, mac-arm64
+curl -fsSLO "https://vcvrack.com/downloads/Rack-SDK-2.6.6-$PLATFORM.zip"
+unzip "Rack-SDK-2.6.6-$PLATFORM.zip"          # unpacks to ./Rack-SDK (git-ignored)
+rm "Rack-SDK-2.6.6-$PLATFORM.zip"
+export RACK_DIR="$PWD/Rack-SDK"
+make dep                                      # fetches MoogLadders into dep/ (needs network, wget, unzip)
+make dist                                     # -> dist/CaptainsSounds-<version>-<platform>.vcvplugin
+make install                                  # optional: copy it into your local Rack plugins folder
+```
+
+`RACK_DIR` resolution in the `Makefile`: the environment wins. Without it, `./Rack-SDK` is used if present
+(git-ignored), otherwise `../..` (the plugin checked out inside `Rack/plugins`). `make dist` needs `jq` and `zstd`;
+Mac targets also need `rsync`.
+
+Cross-compiling uses the target SDK plus a cross compiler: set `CC`/`CXX`/`STRIP` (Windows: `x86_64-w64-mingw32-*`)
+or, on a Mac, `CROSS_COMPILE=x86_64-apple-darwin` or `arm64-apple-darwin`. Rack's `arch.mk` picks the platform from
+`$(CC) -dumpmachine` or `CROSS_COMPILE`, never from the host.
+
+## How the VCV Library builds it
+
+The Library builds every platform on **GNU/Linux** with
+[VCVRack/rack-plugin-toolchain](https://github.com/VCVRack/rack-plugin-toolchain) (crosstool-ng GCC for Linux and
+MinGW-w64, osxcross clang for macOS). For each of lin-x64, win-x64, mac-x64 and mac-arm64 it sets `RACK_DIR` to that
+platform's SDK and the cross tools in `CC`/`CXX`/`STRIP`, then runs, in a clean checkout:
+
+```sh
+make clean && make cleandep && make dep && make dist
+```
+
+So:
+
+- The `Makefile` must never look at the host OS (`uname`), and must never validate the SDK or stop the build based on
+  which SDK files exist. A Windows or Mac SDK has no `libRack.so`, and the build host is always Linux. v2.0.0 was
+  dropped from the Library for exactly this (#53). The one file test allowed is the optional `./Rack-SDK` default,
+  which only applies when `RACK_DIR` is unset (the Library always sets it) and never errors.
+- `make dep` must work after `make cleandep` (an empty `dep/`), with nothing but the SDK's `dep.mk` tools.
+  Dependencies are downloaded pinned to a commit and checked with `$(SHA256)`.
+- Don't add shared-library dependencies or host-specific link flags; link static code into the plugin.
+
+Releasing to the Library: bump `version` in `plugin.json`, add a `CHANGELOG.md` entry, merge to `main`, then comment
+on [VCVRack/library#647](https://github.com/VCVRack/library/issues/647) with `version X.Y.Z` / `commit: <full sha>`.
+Only Mike posts there; it is a public thread with an outside maintainer.
+
+## CI
+
+`.github/workflows/build.yml` (**Build**) runs on every push and PR to `main`. It builds all four platforms against
+the 2.6.6 SDKs (lin-x64 and win-x64 with GCC/MinGW-w64 in Arch Linux, mac-x64 and mac-arm64 with Apple clang on
+macOS) and uploads each `.vcvplugin` as an artifact. **All four Build jobs must be green before a PR asks for
+review.** CI builds with `EXTRA_FLAGS=-Werror`, so a warning from any of the four compilers fails it; fix the
+code, don't silence the warning. Reproduce locally with `make EXTRA_FLAGS=-Werror`.
+
+When the Library toolchain moves (new SDK, new GCC/clang), update `RACK_SDK_VERSION` and the container tag in the
+workflow and the SDK version above.
+
+## Code conventions
+
+- C++17, `.clang-format` (Chromium, 4-space indent, no column limit). Keep edits minimal and in the existing style.
+- Everything lives in `namespace captainssounds` except the plugin glue (`pluginInstance`, `init`, the `modelX`
+  globals), which is at global scope; reuse helpers in `src/captainssounds.hpp` and `src/dsp.hpp`
+  (`clamp10VUnipolar`, `clamp10VBipolar`, `clamp5VBipolar`, `decimalToHz`/`hzToDecimal`, `EQParamQuantity`).
+- Modules derive from `CSModule` (`src/CSModule.hpp`); widgets from `CSModuleWidget` / `CSSplitModuleWidget`
+  (`addScrews`, `addParamKnob`, `addParamKnobWithInput`, `addInputJack`, `addOutputJack`). Set `hp` before layout.
+- Enums `ParamIds`, `InputIds`, `OutputIds`, `LightIds` with `NUM_*` terminators; `config(...)`, `configParam(...)`.
+- A new module needs all of: `src/X.hpp`/`src/X.cpp` (DSP + widget, and `Model* modelX = createModel<X, XWidget>("X")`
+  at global scope in `X.cpp`), `extern Model* modelX;` in `src/plugin.hpp`, `res/X.svg`, `p->addModel(modelX)` in
+  `src/plugin.cpp`, an entry in `plugin.json`, and a green Build.
+- Module behaviour and DSP are user-facing: patches saved in Rack depend on param/port order and slugs. Never reorder
+  enums or rename slugs; a behaviour change bumps the version.
+- `make`-centric: no npm/yarn/pnpm here.
