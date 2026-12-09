@@ -9,10 +9,12 @@ A Rack 2 plugin builds against the **Rack SDK for the target platform**. There i
 not interchangeable:
 
 ```sh
+# from the repo root
 PLATFORM=lin-x64                              # or win-x64, mac-x64, mac-arm64
 curl -fsSLO "https://vcvrack.com/downloads/Rack-SDK-2.6.6-$PLATFORM.zip"
-unzip "Rack-SDK-2.6.6-$PLATFORM.zip"          # unpacks to ./Rack-SDK
-export RACK_DIR=/absolute/path/to/Rack-SDK
+unzip "Rack-SDK-2.6.6-$PLATFORM.zip"          # unpacks to ./Rack-SDK (git-ignored)
+rm "Rack-SDK-2.6.6-$PLATFORM.zip"
+export RACK_DIR="$PWD/Rack-SDK"
 make dep                                      # fetches MoogLadders into dep/ (needs network, wget, unzip)
 make dist                                     # -> dist/CaptainsSounds-<version>-<platform>.vcvplugin
 make install                                  # optional: copy it into your local Rack plugins folder
