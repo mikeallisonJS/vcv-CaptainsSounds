@@ -70,7 +70,7 @@ jobs:
 
   mac:
     name: ${{ matrix.platform }}
-    runs-on: macos-15
+    runs-on: macos-26
     strategy:
       fail-fast: false
       matrix:
