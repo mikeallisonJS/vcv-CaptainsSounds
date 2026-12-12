@@ -22,7 +22,7 @@ env:
 jobs:
   linux-windows:
     name: ${{ matrix.platform }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     # Arch Linux, like the Library build host: GCC 16 and MinGW-w64 GCC 16.
     container: archlinux:base-devel-20261206.0.635019
     strategy:
