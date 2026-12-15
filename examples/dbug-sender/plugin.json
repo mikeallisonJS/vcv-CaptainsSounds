@@ -1,0 +1,17 @@
+{
+  "slug": "DBugExample",
+  "name": "DBug Example",
+  "version": "2.0.0",
+  "license": "GPL-3.0-only",
+  "brand": "DBug Example",
+  "author": "Captain's Sounds",
+  "sourceUrl": "https://github.com/mikeallisonJS/vcv-CaptainsSounds/tree/main/examples/dbug-sender",
+  "modules": [
+    {
+      "slug": "HelloDBug",
+      "name": "Hello DBug",
+      "description": "Sends a few lines of text to Captain's Sounds DBug",
+      "tags": ["Utility"]
+    }
+  ]
+}

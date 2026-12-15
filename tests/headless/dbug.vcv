@@ -1,0 +1,241 @@
+{
+ "version": "2.6.6",
+ "zoom": 1.0,
+ "gridOffset": [
+  0,
+  0
+ ],
+ "modules": [
+  {
+   "id": 1,
+   "plugin": "CaptainsSounds",
+   "model": "VBNO",
+   "version": "2.1.0",
+   "params": [],
+   "pos": [
+    0,
+    0
+   ],
+   "rightModuleId": 2
+  },
+  {
+   "id": 2,
+   "plugin": "CaptainsSounds",
+   "model": "Dip",
+   "version": "2.1.0",
+   "params": [],
+   "pos": [
+    8,
+    0
+   ],
+   "leftModuleId": 1,
+   "rightModuleId": 3
+  },
+  {
+   "id": 3,
+   "plugin": "CaptainsSounds",
+   "model": "DBug",
+   "version": "2.1.0",
+   "params": [],
+   "pos": [
+    10,
+    0
+   ],
+   "leftModuleId": 2
+  },
+  {
+   "id": 4,
+   "plugin": "Core",
+   "model": "AudioInterface",
+   "version": "2.6.6",
+   "params": [],
+   "pos": [
+    0,
+    1
+   ],
+   "rightModuleId": 5
+  },
+  {
+   "id": 5,
+   "plugin": "CaptainsSounds",
+   "model": "DBug",
+   "version": "2.1.0",
+   "params": [],
+   "pos": [
+    10,
+    1
+   ],
+   "leftModuleId": 4
+  },
+  {
+   "id": 6,
+   "plugin": "CaptainsSounds",
+   "model": "DBug",
+   "version": "2.1.0",
+   "params": [],
+   "pos": [
+    0,
+    2
+   ],
+   "rightModuleId": 7
+  },
+  {
+   "id": 7,
+   "plugin": "CaptainsSounds",
+   "model": "DBug",
+   "version": "2.1.0",
+   "params": [],
+   "pos": [
+    20,
+    2
+   ],
+   "leftModuleId": 6
+  },
+  {
+   "id": 8,
+   "plugin": "Fundamental",
+   "model": "VCO",
+   "version": "2.6.4",
+   "params": [],
+   "pos": [
+    0,
+    3
+   ],
+   "rightModuleId": 9
+  },
+  {
+   "id": 9,
+   "plugin": "CaptainsSounds",
+   "model": "DBug",
+   "version": "2.1.0",
+   "params": [],
+   "pos": [
+    9,
+    3
+   ],
+   "leftModuleId": 8
+  },
+  {
+   "id": 10,
+   "plugin": "DBugExample",
+   "model": "HelloDBug",
+   "version": "2.0.0",
+   "params": [],
+   "pos": [
+    0,
+    4
+   ],
+   "rightModuleId": 11
+  },
+  {
+   "id": 11,
+   "plugin": "CaptainsSounds",
+   "model": "DBug",
+   "version": "2.1.0",
+   "params": [],
+   "pos": [
+    3,
+    4
+   ],
+   "leftModuleId": 10
+  },
+  {
+   "id": 12,
+   "plugin": "Fundamental",
+   "model": "Merge",
+   "version": "2.6.4",
+   "params": [],
+   "pos": [
+    0,
+    5
+   ],
+   "rightModuleId": 13
+  },
+  {
+   "id": 13,
+   "plugin": "CaptainsSounds",
+   "model": "Nip",
+   "version": "2.1.0",
+   "params": [],
+   "pos": [
+    5,
+    5
+   ],
+   "leftModuleId": 12,
+   "rightModuleId": 14
+  },
+  {
+   "id": 14,
+   "plugin": "CaptainsSounds",
+   "model": "DBug",
+   "version": "2.1.0",
+   "params": [],
+   "pos": [
+    7,
+    5
+   ],
+   "leftModuleId": 13
+  },
+  {
+   "id": 15,
+   "plugin": "CaptainsSounds",
+   "model": "DBug",
+   "version": "2.1.0",
+   "params": [],
+   "pos": [
+    0,
+    6
+   ]
+  }
+ ],
+ "cables": [
+  {
+   "id": 1,
+   "outputModuleId": 1,
+   "outputId": 0,
+   "inputModuleId": 2,
+   "inputId": 0,
+   "color": "#f3374b"
+  },
+  {
+   "id": 2,
+   "outputModuleId": 8,
+   "outputId": 0,
+   "inputModuleId": 10,
+   "inputId": 0,
+   "color": "#f3374b"
+  },
+  {
+   "id": 3,
+   "outputModuleId": 1,
+   "outputId": 0,
+   "inputModuleId": 12,
+   "inputId": 0,
+   "color": "#f3374b"
+  },
+  {
+   "id": 4,
+   "outputModuleId": 8,
+   "outputId": 0,
+   "inputModuleId": 12,
+   "inputId": 1,
+   "color": "#f3374b"
+  },
+  {
+   "id": 5,
+   "outputModuleId": 1,
+   "outputId": 0,
+   "inputModuleId": 12,
+   "inputId": 2,
+   "color": "#f3374b"
+  },
+  {
+   "id": 6,
+   "outputModuleId": 12,
+   "outputId": 0,
+   "inputModuleId": 13,
+   "inputId": 2,
+   "color": "#f3374b"
+  }
+ ]
+}

@@ -15,6 +15,8 @@ void Nip::process(const ProcessArgs& args) {
     int numChannels = inputs[INPUT].getChannels();
     outputs[OUTPUT].setChannels(numChannels);
 
+    bool dbugDue = isDBugRefresh() && dBugConnected();
+
     // handle polyphony
     for (int i = 0; i < numChannels; i++) {
         // Use Gain CV if connected
@@ -68,14 +70,14 @@ void Nip::process(const ProcessArgs& args) {
         // Output
         outputs[OUTPUT].setVoltage(clippedOutput, i);
 
-        // DBug
-        // if (dBugConnected() && isDBugRefresh())
-        //     sprintf(debugMsg[i], "Channel %d Gain %f Ceiling %f In %f Out %f", i, gainValue, ceilValue, inputV, clippedOutput);
+        // DBug: one line per channel
+        if (dbugDue)
+            snprintf(debugMsg[i], sizeof(debugMsg[i]), "Ch %d  Gain %.3f  Ceiling %.3f  In %.3f  Out %.3f", i + 1, gainValue, ceilValue, inputV, clippedOutput);
     }
 
     // DBug
-    // if (dBugConnected() && isDBugRefresh())
-    //     sendToDBug(debugMsg);
+    if (dbugDue)
+        sendToDBug(debugMsg, numChannels);
 
     increaseSampleCounter();
 }
