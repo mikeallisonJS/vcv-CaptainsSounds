@@ -60,10 +60,16 @@ Oscillator with locked pitch by octave & note. Also allows for v/oct overrides r
 ### <a name="utils"></a> Utilities
 
 #### DBug
-(Currently Unavailable in Rack 2.0)
 Debug expander allowing for simple debugging from any module for any developer!
 
-[How to setup DBug for your own plugins](https://github.com/captainssounds/vcv-CaptainsSounds/wiki/How-to-setup-your-plugins-to-use-DBug)
+Place DBug directly to the right of a module and it shows up to 20 lines of text that module sends, such as
+parameter values and voltages. Dip and Nip send their internals; next to any other module DBug shows a "waiting"
+screen and never touches that module.
+
+To send from your own plugin, copy [`src/DBugProtocol.hpp`](src/DBugProtocol.hpp) into it and call
+`dbug::beginMessage` / `dbug::printLine` / `dbug::sendMessage` from `process()`. See the
+[example sender](examples/dbug-sender) and
+[How to setup DBug for your own plugins](https://github.com/mikeallisonJS/vcv-CaptainsSounds/wiki/How-to-setup-your-plugins-to-use-DBug).
 
 #### Pow
 Polyphonic Uni-polar and Bi-polar voltage generator and attenuator
@@ -108,6 +114,10 @@ make dep       # fetch the MoogLadders dependency into dep/
 make install   # build and install into your local Rack plugins folder
 make dist      # build dist/CaptainsSounds-<version>-<platform>.vcvplugin
 ```
+
+`make -C tests` runs the DBug protocol unit tests (host compiler only, no SDK needed).
+`tests/headless/run.sh /path/to/Rack2Free` runs a DBug test patch in headless Rack 2 (lin-x64) and checks it doesn't
+crash; open `tests/headless/dbug.vcv` in Rack to see the same patch.
 
 See [AGENTS.md](AGENTS.md) for how the VCV Library cross-compiles the plugin and what CI checks.
 

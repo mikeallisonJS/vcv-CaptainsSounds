@@ -1,48 +1,50 @@
 #pragma once
+#include <mutex>
 #include <rack.hpp>
-#include <regex>
-#include <string>
+#include "DBugProtocol.hpp"
+#include "DBugReceiver.hpp"
 #include "captainssounds.hpp"
 #include "plugin.hpp"
 
 using namespace captainssounds;
 
 namespace captainssounds {
-    const int DBUG_MAX_LINES = 20;
-    const int DBUG_MAX_CHARS = 256;
-    typedef char** DBugMessagesPtr;
-    typedef char DBugMessages[DBUG_MAX_LINES][DBUG_MAX_CHARS];
-
+    // Shows the text sent by the module on its left over the DBug protocol (src/DBugProtocol.hpp).
+    // It owns both expander buffers and never reads another module's memory.
     struct DBug : Module {
         enum ParamIds {
-            REFRESH_PARAM,
+            REFRESH_PARAM,  // unused; kept so 1.x patches keep their param ids
             NUM_PARAMS
         };
-        const std::string reg = R"(a-zA-Z\d\s!@#$%&*:.)";
 
-        DBug() {
-            leftExpander.consumerMessage = new DBugMessages;
-            leftExpander.producerMessage = new DBugMessages;
-            config(NUM_PARAMS, 0, 0);
-        }
+        DBugReceiver receiver;
+
+        // The screen as last published by the engine thread, for the widget. Guarded by screenMutex.
+        std::mutex screenMutex;
+        DBugScreen sharedScreen;
+
+        DBug();
+        ~DBug() override;
+
+        void process(const ProcessArgs& args) override;
+        void onExpanderChange(const ExpanderChangeEvent& e) override;
+
+        // UI thread: copy the published screen.
+        void copyScreen(DBugScreen& out);
     };
 
     struct DBugDisplay : TransparentWidget {
-        std::shared_ptr<Font> font;
         DBug* module;
-        DBugMessagesPtr incomingMessage;
+        DBugScreen screen;  // the UI thread's copy
         const int yOffset = 10;
 
         DBugDisplay(DBug* dbugmodule) {
             module = dbugmodule;
-            font = APP->window->loadFont(asset::plugin(pluginInstance, "res/fonts/nunito/Nunito-Bold.ttf"));
         }
 
         void drawScreen(const DrawArgs& args);
         void draw(const DrawArgs& args) override;
-
-        bool isConnected();
-        bool isSafe();
+        void drawLayer(const DrawArgs& args, int layer) override;
     };
 }  // namespace captainssounds
 

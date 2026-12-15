@@ -51,7 +51,7 @@ void Dip::process(const ProcessArgs& args) {
         snprintf(debugMsg[4], sizeof(debugMsg[4]), "Input Voltage: %f", inputV);
         snprintf(debugMsg[5], sizeof(debugMsg[5]), "Output Voltage: %f", outputV);
 
-        sendToDBug(debugMsg);
+        sendToDBug(debugMsg, 6);
     }
     increaseSampleCounter();
 }

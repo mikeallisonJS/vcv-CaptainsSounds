@@ -1,7 +1,11 @@
 # AGENTS.md
 
 Captain's Sounds: a VCV Rack 2 plugin (C++17). Modules: Blanks (901/902/904/908), Dip (filter), Nip (clipper),
-IMO/MIO (poly mults), Pow (voltage source), VBNO (oscillator). DBug is in `src/` but not registered (crashes, #39).
+IMO/MIO (poly mults), Pow (voltage source), VBNO (oscillator), DBug (debug display expander).
+
+DBug's protocol lives in `src/DBugProtocol.hpp`, which other developers copy verbatim into their plugins: keep it
+free of this plugin's symbols, and change the struct only with a new `VERSION` and inline namespace (`dbug::v2`).
+`examples/dbug-sender` carries a copy that `make -C tests` checks is identical; update both together.
 
 ## Building
 
@@ -58,7 +62,8 @@ Only Mike posts there; it is a public thread with an outside maintainer.
 `.github/workflows/build.yml` (**Build**) runs on every push and PR to `main`. It builds all four platforms against
 the 2.6.6 SDKs (lin-x64 and win-x64 with GCC/MinGW-w64 in Arch Linux, mac-x64 and mac-arm64 with Apple clang on
 macOS) and uploads each `.vcvplugin` as an artifact. **All four Build jobs must be green before a PR asks for
-review.** CI builds with `EXTRA_FLAGS=-Werror`, so a warning from any of the four compilers fails it; fix the
+review.** Each job also builds `examples/dbug-sender`, and lin-x64 runs `make -C tests` (DBug protocol unit tests, ASan +
+UBSan, host compiler only). CI builds with `EXTRA_FLAGS=-Werror`, so a warning from any of the four compilers fails it; fix the
 code, don't silence the warning. Reproduce locally with `make EXTRA_FLAGS=-Werror`.
 
 When the Library toolchain moves (new SDK, new GCC/clang), update `RACK_SDK_VERSION` and the container tag in the

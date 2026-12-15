@@ -3,6 +3,7 @@ name: Build
 # Builds the plugin for every platform the VCV Library ships (lin-x64, win-x64,
 # mac-x64, mac-arm64) against the per-platform Rack SDK, the same way the Library
 # does: RACK_DIR=<platform SDK> make dep && make dist. Each job uploads its .vcvplugin.
+# lin-x64 also runs the DBug protocol unit tests (make -C tests).
 
 on:
   push:
@@ -61,6 +62,12 @@ jobs:
           make dep
           make -j"$(nproc)" dist
           ls -l dist/*-${{ matrix.platform }}.vcvplugin
+          # The third-party DBug sender example must build with every compiler too.
+          make -C examples/dbug-sender -j"$(nproc)"
+
+      - name: Test
+        if: matrix.platform == 'lin-x64'
+        run: make -C tests
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -96,6 +103,8 @@ jobs:
           make dep
           make -j"$(sysctl -n hw.ncpu)" dist
           ls -l dist/*-${{ matrix.platform }}.vcvplugin
+          # The third-party DBug sender example must build with every compiler too.
+          make -C examples/dbug-sender -j"$(sysctl -n hw.ncpu)"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
