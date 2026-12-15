@@ -3,7 +3,8 @@
   (`src/DBugProtocol.hpp`): the sender copies text into DBug's own buffer and never passes pointers, DBug is found
   by plugin and model slug, and DBug validates every message before showing it. Next to any module that doesn't
   speak the protocol (Audio-8, third-party modules, another DBug) it shows a waiting screen and never reads that
-  module's memory. Any plugin can send to it by copying the one header; see `examples/dbug-sender`.
+  module's memory. Any plugin can send to it by copying the one header, which is MIT-licensed so plugins under
+  any license can use it; see `examples/dbug-sender`.
 - Fix the cause of DBug's crashes (#39, and earlier #24, #35): its 20x256 text buffer was cast to an array of
   pointers, so text was read as addresses; it drew 8 lines instead of 20; and its buffers were never freed.
 - Nip sends one line per polyphonic channel to DBug.

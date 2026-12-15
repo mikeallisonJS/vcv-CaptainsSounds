@@ -16,8 +16,8 @@
 //     }
 //
 // beginMessage() returns nullptr unless the module on your right is DBug (found by plugin and model slug) with a
-// buffer of this exact protocol version, so the call is safe next to any module and costs two pointer checks and two
-// short string compares when DBug is absent. Send at least twice a second: DBug clears its screen after one second
+// buffer of this exact protocol version, so the call is safe next to any module and costs a few pointer checks and at
+// most two short string compares when DBug is absent. Send at least twice a second: DBug clears its screen after one second
 // without a message.
 //
 // How it works: Rack 2 expander messages. DBug allocates two Message buffers for its leftExpander and stamps their
@@ -30,6 +30,25 @@
 // versions of this file never share a symbol.
 //
 // https://github.com/mikeallisonJS/vcv-CaptainsSounds/wiki/How-to-setup-your-plugins-to-use-DBug
+//
+// SPDX-License-Identifier: MIT
+// This file alone is under the MIT License (the rest of Captain's Sounds is GPL-3.0), so plugins under any license can
+// copy it:
+//
+// Copyright (c) 2020-2026 Mike Allison (Captain's Sounds)
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+// documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+// rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to
+// permit persons to whom the Software is furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+// Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+// WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+// COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+// OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #pragma once
 #include <cstdarg>
 #include <cstdint>

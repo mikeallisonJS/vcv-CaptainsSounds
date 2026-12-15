@@ -6,7 +6,8 @@ A complete, minimal Rack 2 plugin (`DBugExample`, one module `HelloDBug`) that s
 ## Use DBug from your plugin
 
 1. Copy [`src/DBugProtocol.hpp`](src/DBugProtocol.hpp) into your plugin's `src/`, unchanged. It needs only the
-   C++ standard library and `rack.hpp`, and links against nothing from Captain's Sounds.
+   C++ standard library and `rack.hpp`, and links against nothing from Captain's Sounds. It is MIT-licensed (the
+   rest of Captain's Sounds is GPL-3.0), so your plugin can use any license.
 2. In your module's `process()`, every few hundred samples:
 
    ```cpp
