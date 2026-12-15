@@ -72,8 +72,9 @@ struct FakeDBug {
             module.leftExpander.messageFlipRequested = false;
         }
     }
-    void process(long quiet = 100) {
-        receiver.process(consumer(), module.leftExpander.module != nullptr, quiet);
+    // One "sample" of `elapsed` seconds; the screen clears after `quiet` seconds without a message.
+    void process(double quiet = 100.0, double elapsed = 1.0) {
+        receiver.process(consumer(), module.leftExpander.module != nullptr, elapsed, quiet);
     }
 };
 
@@ -162,11 +163,12 @@ static void testBadMagic() {
     CHECK(dbug::decode(&msg, out, &count) == Status::BAD_MAGIC);
     CHECK(count == 0 && out[0][0] == '\0');
 
-    // Random bytes (e.g. some other module's data) are not a message.
-    unsigned char junk[sizeof(Message)];
+    // A Message full of junk bytes (e.g. a neighbour that scribbled over it) is not valid.
+    Message junk;
+    unsigned char* bytes = reinterpret_cast<unsigned char*>(&junk);
     for (size_t i = 0; i < sizeof(junk); i++)
-        junk[i] = (unsigned char)(i * 37 + 11);
-    CHECK(dbug::validate(junk) != Status::OK);
+        bytes[i] = (unsigned char)(i * 37 + 11);
+    CHECK(dbug::validate(&junk) != Status::OK);
 }
 
 static void testWrongVersionAndSize() {
@@ -304,18 +306,18 @@ static void testReceiverEndToEnd() {
 
     // Next samples: nothing new, screen kept until it goes quiet.
     for (int i = 0; i < 100; i++)
-        d.process(100);
+        d.process(100.0);
     CHECK(d.receiver.screen.state == DBugScreen::SHOWING);
     // Fewer lines next time: the stale ones disappear.
     sendLines(dip, d, "again", 2);
     d.flip();
-    d.process(100);
+    d.process(100.0);
     CHECK(d.receiver.screen.lineCount == 2);
     CHECK(d.receiver.screen.lines[2][0] == '\0');
 
     // Quiet: after `quiet` samples without a message, back to waiting.
     for (int i = 0; i < 101; i++)
-        d.process(100);
+        d.process(100.0);
     CHECK(d.receiver.screen.state == DBugScreen::WAITING);
     CHECK(d.receiver.screen.lineCount == 0);
 
@@ -362,7 +364,7 @@ static void testReceiverRejectsBadMessages() {
     CHECK(dbug::validateHeader(d.consumer()) == Status::OK);
 
     // A null consumer is ignored.
-    d.receiver.process(nullptr, true, 100);
+    d.receiver.process(nullptr, true, 1.0, 100.0);
 }
 
 static void testReceiverNeighbourChange() {
@@ -408,6 +410,70 @@ static void testReceiverNeighbourChange() {
     CHECK(d.receiver.screen.lineCount == 0);
 }
 
+static void testQuietIsMeasuredInTime() {
+    // 0.5 s quiet at 48 kHz, then the sample rate changes to 96 kHz: the screen still clears after 1 s in total.
+    FakeDBug d;
+    FakeModule dip;
+    dip.model = &dipModel;
+    placeLeftOf(dip, d);
+    sendLines(dip, d, "dip", 1);
+    d.flip();
+    d.process(1.0, 1.0 / 48000);
+    CHECK(d.receiver.screen.state == DBugScreen::SHOWING);
+    for (int i = 0; i < 24000; i++)
+        d.process(1.0, 1.0 / 48000);
+    CHECK(d.receiver.screen.state == DBugScreen::SHOWING);
+    for (int i = 0; i < 47990; i++)
+        d.process(1.0, 1.0 / 96000);
+    CHECK(d.receiver.screen.state == DBugScreen::SHOWING);
+    for (int i = 0; i < 20; i++)
+        d.process(1.0, 1.0 / 96000);
+    CHECK(d.receiver.screen.state == DBugScreen::WAITING);
+}
+
+static void testBypass() {
+    FakeDBug d;
+    FakeModule dip;
+    dip.model = &dipModel;
+    placeLeftOf(dip, d);
+    sendLines(dip, d, "dip", 3);
+    d.flip();
+    d.process();
+    CHECK(d.receiver.screen.state == DBugScreen::SHOWING);
+
+    // Bypassed: the text goes away at once, and whatever Dip keeps sending is dropped.
+    d.receiver.dirty = false;
+    d.receiver.bypass(d.consumer());
+    CHECK(d.receiver.dirty);
+    CHECK(d.receiver.screen.state == DBugScreen::BYPASSED);
+    CHECK(d.receiver.screen.lineCount == 0);
+    sendLines(dip, d, "while bypassed", 2);
+    d.flip();
+    d.receiver.bypass(d.consumer());
+    CHECK(d.consumer()->fresh == 0);
+    CHECK(dbug::validateHeader(d.consumer()) == Status::OK);
+
+    // Neighbour replaced while bypassed, then resumed: no old text, just waiting.
+    FakeModule audio;
+    audio.model = &audioModel;
+    dip.rightExpander.module = nullptr;
+    placeLeftOf(audio, d);
+    d.receiver.bypass(d.consumer());
+    CHECK(d.receiver.screen.state == DBugScreen::BYPASSED);
+    d.process();
+    CHECK(d.receiver.screen.state == DBugScreen::WAITING);
+    CHECK(d.receiver.screen.lineCount == 0);
+
+    // Resumed next to a sender: its new messages show again.
+    placeLeftOf(dip, d);
+    sendLines(dip, d, "after", 1);
+    d.flip();
+    d.process();
+    CHECK(d.receiver.screen.state == DBugScreen::SHOWING);
+    CHECK(std::strcmp(d.receiver.screen.lines[0], "after 0") == 0);
+    d.receiver.bypass(nullptr);  // no crash
+}
+
 static void testDBugNextToDBug() {
     // DBug never sends, so a DBug on the left just leaves us waiting.
     FakeDBug left, right;
@@ -433,6 +499,8 @@ int main() {
     testReceiverEndToEnd();
     testReceiverRejectsBadMessages();
     testReceiverNeighbourChange();
+    testQuietIsMeasuredInTime();
+    testBypass();
     testDBugNextToDBug();
     if (failures) {
         std::fprintf(stderr, "%d of %d checks failed\n", failures, checks);

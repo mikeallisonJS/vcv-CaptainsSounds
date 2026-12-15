@@ -29,7 +29,7 @@
 // links against Captain's Sounds. Everything is in an inline versioned namespace, so plugins that carry different
 // versions of this file never share a symbol.
 //
-// https://github.com/mikeallisonJS/vcv-CaptainsSounds/wiki/How-to-setup-your-plugins-to-use-DBug
+// Guide and example plugin: https://github.com/mikeallisonJS/vcv-CaptainsSounds/tree/main/examples/dbug-sender
 //
 // SPDX-License-Identifier: MIT
 // This file alone is under the MIT License (the rest of Captain's Sounds is GPL-3.0), so plugins under any license can
@@ -177,10 +177,9 @@ namespace dbug {
             return Status::OK;
         }
 
-        // Is `buffer` a complete, well-formed message? Reads at most sizeof(Message) bytes, and only past the header
-        // once the header says the buffer is that big.
-        inline Status validate(const void* buffer) {
-            const Message* msg = static_cast<const Message*>(buffer);
+        // Is `msg` a complete, well-formed message? `msg` must point to a real Message object (such as DBug's own
+        // buffers), not to arbitrary bytes: only its fields are checked.
+        inline Status validate(const Message* msg) {
             Status status = validateHeader(msg);
             if (status != Status::OK)
                 return status;
@@ -195,11 +194,10 @@ namespace dbug {
 
         // Validate, then copy the lines into `out` (lines past *lineCount are cleared). On any error `out` is cleared
         // and *lineCount is 0.
-        inline Status decode(const void* buffer, char out[MAX_LINES][MAX_CHARS], int* lineCount) {
-            Status status = validate(buffer);
+        inline Status decode(const Message* msg, char out[MAX_LINES][MAX_CHARS], int* lineCount) {
+            Status status = validate(msg);
             int count = 0;
             if (status == Status::OK) {
-                const Message* msg = static_cast<const Message*>(buffer);
                 count = (int)msg->lineCount;
                 if (out) {
                     for (int i = 0; i < count; i++)

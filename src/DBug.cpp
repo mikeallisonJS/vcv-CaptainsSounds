@@ -21,10 +21,17 @@ DBug::~DBug() {
 
 void DBug::process(const ProcessArgs& args) {
     // Clear the screen after a second without a message.
-    long quietSamples = (long)args.sampleRate;
-    receiver.process(static_cast<dbug::Message*>(leftExpander.consumerMessage), leftExpander.module != nullptr, quietSamples);
+    receiver.process(static_cast<dbug::Message*>(leftExpander.consumerMessage), leftExpander.module != nullptr, args.sampleTime, 1.0);
+    publishScreen();
+}
 
-    // Publish to the widget without ever blocking the engine: if the UI holds the lock, try again next sample.
+void DBug::processBypass(const ProcessArgs& args) {
+    receiver.bypass(static_cast<dbug::Message*>(leftExpander.consumerMessage));
+    publishScreen();
+}
+
+void DBug::publishScreen() {
+    // Never block the engine: if the UI holds the lock, try again next sample.
     if (receiver.dirty && screenMutex.try_lock()) {
         sharedScreen = receiver.screen;
         screenMutex.unlock();
@@ -114,6 +121,9 @@ void DBugDisplay::drawLayer(const DrawArgs& args, int layer) {
                     break;
                 case DBugScreen::WAITING:
                     nvgText(args.vg, 5, 15, "Waiting for messages from the module on the left", NULL);
+                    break;
+                case DBugScreen::BYPASSED:
+                    nvgText(args.vg, 5, 15, "Bypassed", NULL);
                     break;
                 case DBugScreen::REJECTED:
                     snprintf(line, sizeof(line), "Message rejected: %s", dbug::statusText(screen.rejected));

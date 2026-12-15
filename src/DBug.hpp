@@ -27,7 +27,11 @@ namespace captainssounds {
         ~DBug() override;
 
         void process(const ProcessArgs& args) override;
+        void processBypass(const ProcessArgs& args) override;
         void onExpanderChange(const ExpanderChangeEvent& e) override;
+
+        // Engine thread: hand the receiver's screen to the widget if it changed, without blocking.
+        void publishScreen();
 
         // UI thread: copy the published screen.
         void copyScreen(DBugScreen& out);

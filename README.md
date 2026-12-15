@@ -68,9 +68,9 @@ screen and never touches that module.
 
 To send from your own plugin, copy [`src/DBugProtocol.hpp`](src/DBugProtocol.hpp) (MIT-licensed, so any plugin can
 use it) into it and call
-`dbug::beginMessage` / `dbug::printLine` / `dbug::sendMessage` from `process()`. See the
-[example sender](examples/dbug-sender) and
-[How to setup DBug for your own plugins](https://github.com/mikeallisonJS/vcv-CaptainsSounds/wiki/How-to-setup-your-plugins-to-use-DBug).
+`dbug::beginMessage` / `dbug::printLine` / `dbug::sendMessage` from `process()`.
+[How to setup DBug for your own plugins](examples/dbug-sender) has the steps, the protocol and a complete example
+plugin.
 
 #### Pow
 Polyphonic Uni-polar and Bi-polar voltage generator and attenuator
