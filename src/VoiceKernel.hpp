@@ -5,6 +5,28 @@
 #include <cmath>
 
 namespace captainssounds {
+    // Rising-edge detector with hysteresis, like Rack's dsp::SchmittTrigger: fires once when the input reaches
+    // 1 V and re-arms when it falls to 0 V. An input that is already high on the first sample does not fire.
+    struct SyncTrigger {
+        enum State {
+            UNKNOWN,
+            LOW,
+            HIGH
+        };
+        State state = UNKNOWN;
+
+        bool process(float volts) {
+            if (volts >= 1.f) {
+                bool fired = state == LOW;
+                state = HIGH;
+                return fired;
+            }
+            if (volts <= 0.f)
+                state = LOW;
+            return false;
+        }
+    };
+
     struct VoiceKernel {
         enum Wave {
             SINE,
@@ -31,7 +53,7 @@ namespace captainssounds {
             float octaveCv = 0.f;
             float noteCv = 0.f;
             float waveCv = 0.f;
-            float sync = 0.f;
+            float sync = 0.f;  // hard sync: a rising edge restarts the cycle
         };
 
         // Pitch is counted in semitones from C4; the octave and the note each add their part.
@@ -76,12 +98,15 @@ namespace captainssounds {
         }
 
         float phase = 0.f;  // -0.5..0.5
+        SyncTrigger sync;
 
-        // Advances one sample and returns the output, in volts (+/-5 V).
+        // Advances one sample and returns the output, in volts (+/-5 V). On a sync edge the phase restarts at 0.
         float process(const Controls& c, float sampleTime) {
             phase += frequency(semitonesFromC4(c)) * sampleTime;
             if (phase >= 0.5f)
                 phase -= 1.f;
+            if (sync.process(c.sync))
+                phase = 0.f;
             return 5.f * shape(wave(c), phase);
         }
     };

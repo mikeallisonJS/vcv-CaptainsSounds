@@ -9,6 +9,7 @@
 #include "VoiceKernel.hpp"
 #include "check.hpp"
 
+using captainssounds::SyncTrigger;
 using captainssounds::VoiceKernel;
 
 namespace legacy {
@@ -350,22 +351,53 @@ static void testSampleRateChange() {
     }
 }
 
-static void testSyncIsANoOp() {
+// Hard sync: the phase restarts at 0 on the sample of each rising edge, once per edge.
+static void testHardSync() {
+    VoiceKernel::Controls c;
+    c.octaveKnob = 1;
+    VoiceKernel::Controls high = c;
+    high.sync = 10.f;
     for (int wave = 0; wave < 4; wave++) {
-        VoiceKernel plain, held, pulsed;
-        VoiceKernel::Controls c;
-        c.waveKnob = wave;
-        c.octaveKnob = 1;
-        VoiceKernel::Controls high = c;
-        high.sync = 10.f;
-        bool same = true;
+        c.waveKnob = high.waveKnob = wave;
+        VoiceKernel plain, synced;
+        int resets = 0;
+        bool sameUntilFirstEdge = true, restartsAtZero = true;
         for (int i = 0; i < 2000; i++) {
-            float out = plain.process(c, 1.f / 48000.f);
-            same &= out == held.process(high, 1.f / 48000.f);
-            same &= out == pulsed.process(i % 100 < 5 ? high : c, 1.f / 48000.f);
+            bool on = i >= 150 && i % 100 < 5;  // 5-sample pulses from sample 200
+            float expectedAtEdge = 5.f * VoiceKernel::shape(wave, 0.f);
+            float out = synced.process(on ? high : c, 1.f / 48000.f);
+            float free = plain.process(c, 1.f / 48000.f);
+            if (i < 200)
+                sameUntilFirstEdge &= out == free;
+            if (synced.phase == 0.f) {
+                resets++;
+                restartsAtZero &= i % 100 == 0 && out == expectedAtEdge;
+            }
         }
-        CHECK(same);
+        CHECK(sameUntilFirstEdge);
+        CHECK(restartsAtZero);
+        CHECK(resets == 18);  // samples 200, 300, ..., 1900
     }
+    // Held high from the start (an input already high on load) never resets; nor does an unpatched 0 V input.
+    VoiceKernel held;
+    bool neverZero = true;
+    for (int i = 0; i < 1000; i++) {
+        held.process(high, 1.f / 48000.f);
+        neverZero &= held.phase != 0.f;
+    }
+    CHECK(neverZero);
+    // Hysteresis: 0.5 V neither fires nor re-arms; the input must reach 1 V, then fall to 0 V before the next edge.
+    SyncTrigger t;
+    CHECK(!t.process(0.f));
+    CHECK(!t.process(0.5f));
+    CHECK(t.process(1.f));
+    CHECK(!t.process(5.f));
+    CHECK(!t.process(0.5f));
+    CHECK(!t.process(1.f));
+    CHECK(!t.process(0.f));
+    CHECK(t.process(1.f));
+    CHECK(!t.process(-1.f));
+    CHECK(t.process(10.f));
 }
 
 static void testWaveSelection() {
@@ -436,7 +468,7 @@ int main() {
     testKnobPitch();
     testPitchCv();
     testSampleRateChange();
-    testSyncIsANoOp();
+    testHardSync();
     testWaveSelection();
     testShapes();
     testPhaseMatchesLegacy();
