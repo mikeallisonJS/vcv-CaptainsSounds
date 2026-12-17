@@ -3,7 +3,7 @@ name: Build
 # Builds the plugin for every platform the VCV Library ships (lin-x64, win-x64,
 # mac-x64, mac-arm64) against the per-platform Rack SDK, the same way the Library
 # does: RACK_DIR=<platform SDK> make dep && make dist. Each job uploads its .vcvplugin.
-# lin-x64 also runs the DBug protocol unit tests (make -C tests).
+# lin-x64 also runs the DBug protocol and kernel unit tests (make -C tests).
 
 on:
   push:

@@ -56,6 +56,10 @@ Dual polyphonic multi input to out
 #### VBNO - Voice By Note Oscillator
 Oscillator with locked pitch by octave & note. Also allows for v/oct overrides rounding voltage to nearest octave or note.
 
+The octave and note CVs are 1V/oct with 0 V = C4: octave CV takes the octave (rounded down), note CV the semitone.
+Patch the same V/oct (for example MIDI-CV's pitch) into both to play its nearest semitone. Sync is a hard sync: each
+rising edge (for example MIDI-CV's retrigger) restarts the wave's cycle.
+
 
 ### <a name="utils"></a> Utilities
 

@@ -62,7 +62,7 @@ Only Mike posts there; it is a public thread with an outside maintainer.
 `.github/workflows/build.yml` (**Build**) runs on every push and PR to `main`. It builds all four platforms against
 the 2.6.6 SDKs (lin-x64 and win-x64 with GCC/MinGW-w64 in Arch Linux, mac-x64 and mac-arm64 with Apple clang on
 macOS) and uploads each `.vcvplugin` as an artifact. **All four Build jobs must be green before a PR asks for
-review.** Each job also builds `examples/dbug-sender`, and lin-x64 runs `make -C tests` (DBug protocol unit tests, ASan +
+review.** Each job also builds `examples/dbug-sender`, and lin-x64 runs `make -C tests` (DBug protocol and kernel unit tests, ASan +
 UBSan, host compiler only). CI builds with `EXTRA_FLAGS=-Werror`, so a warning from any of the four compilers fails it; fix the
 code, don't silence the warning. Reproduce locally with `make EXTRA_FLAGS=-Werror`.
 
@@ -73,8 +73,11 @@ workflow and the SDK version above.
 
 - C++17, `.clang-format` (Chromium, 4-space indent, no column limit). Keep edits minimal and in the existing style.
 - Everything lives in `namespace captainssounds` except the plugin glue (`pluginInstance`, `init`, the `modelX`
-  globals), which is at global scope; reuse helpers in `src/captainssounds.hpp` and `src/dsp.hpp`
+  globals), which is at global scope; reuse helpers in `src/captainssounds.hpp`
   (`clamp10VUnipolar`, `clamp10VBipolar`, `clamp5VBipolar`, `decimalToHz`/`hzToDecimal`, `EQParamQuantity`).
+- DSP lives in Rack-free **kernels** (see `GLOSSARY.md`), such as `src/VoiceKernel.hpp` for VBNO: no `rack.hpp`, so
+  `tests/` builds them without the SDK. A module's `process()` only reads ports and knobs, calls its kernel and writes
+  outputs. Change a kernel's sound only with tests in `tests/` that pin the old and new values.
 - Modules derive from `CSModule` (`src/CSModule.hpp`); widgets from `CSModuleWidget` / `CSSplitModuleWidget`
   (`addScrews`, `addParamKnob`, `addParamKnobWithInput`, `addInputJack`, `addOutputJack`). Set `hp` before layout.
 - Enums `ParamIds`, `InputIds`, `OutputIds`, `LightIds` with `NUM_*` terminators; `config(...)`, `configParam(...)`.

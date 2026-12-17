@@ -2,7 +2,6 @@
 #include <math.h>
 #include <rack.hpp>
 #include "DBug.hpp"
-#include "dsp.hpp"
 #include "plugin.hpp"
 
 using namespace captainssounds;

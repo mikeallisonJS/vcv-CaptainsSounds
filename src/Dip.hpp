@@ -2,7 +2,6 @@
 #include <math.h>
 #include "CSModule.hpp"
 #include "DBug.hpp"
-#include "dsp.hpp"
 #include "filters/HuovilainenMoogFilter.hpp"
 #include "filters/base.hpp"
 #include "plugin.hpp"
