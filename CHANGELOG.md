@@ -1,3 +1,8 @@
+### 2.2.0
+- VBNO's DSP is now a voice kernel with unit tests (`make -C tests`). Pitch from the knobs is unchanged.
+- Fix VBNO's pitch after the engine sample rate changes: it played about 8 semitones sharp after switching from
+  44.1 kHz to 96 kHz, and its phase started from uninitialised memory.
+
 ### 2.1.0
 - Bring back DBug for Rack 2 (#39). It now uses a small versioned protocol over Rack's expander messages
   (`src/DBugProtocol.hpp`): the sender copies text into DBug's own buffer and never passes pointers, DBug is found

@@ -1,4 +1,4 @@
-// Characterisation tests for VBNO's oscillator. Run with `make -C tests`.
+// Tests for VBNO's voice kernel (src/VoiceKernel.hpp). Run with `make -C tests`.
 //
 // `legacy` below is a copy of today's maths (src/Oscillator.hpp/.cpp, src/dsp.hpp and VBNO::process at 15952d4),
 // with Rack's ports and knobs replaced by a plain struct. The one change: the members today's code leaves
@@ -6,7 +6,10 @@
 // computed by hand as 440 * 2^(semitones from A4 / 12).
 #include <cmath>
 #include <initializer_list>
+#include "VoiceKernel.hpp"
 #include "check.hpp"
+
+using captainssounds::VoiceKernel;
 
 namespace legacy {
     static const float DEFAULT_FREQ_A4 = 440;
@@ -252,6 +255,152 @@ static void testLegacyShapes() {
     }
 }
 
+// ---- The voice kernel reproduces the goldens above ----
+
+// What VBNO::process hands the kernel for the same ports and knobs.
+static VoiceKernel::Controls toKernel(const legacy::Controls& l) {
+    VoiceKernel::Controls c;
+    c.octaveKnob = l.octaveKnob, c.noteKnob = l.noteKnob, c.waveKnob = l.waveKnob;
+    c.octaveConnected = l.octaveConnected, c.noteConnected = l.noteConnected, c.waveConnected = l.waveConnected;
+    c.octaveCv = l.octaveCv, c.noteCv = l.noteCv, c.waveCv = l.waveCv, c.sync = l.sync;
+    return c;
+}
+
+static double kernelHz(const VoiceKernel::Controls& c, float sampleRate) {
+    VoiceKernel v;
+    v.process(c, 1.f / sampleRate);
+    return (double)v.phase * sampleRate;
+}
+
+static void testKnobPitch() {
+    for (float rate : RATES) {
+        for (int octave = -5; octave <= 3; octave++) {
+            for (int note = 0; note <= 11; note++) {
+                legacy::Controls l;
+                l.octaveKnob = octave;
+                l.noteKnob = note;
+                double golden = hzFromA4(12 * octave + note);
+                CHECK_REL(kernelHz(toKernel(l), rate), golden, PITCH_TOLERANCE);
+                CHECK_REL(kernelHz(toKernel(l), rate), legacy::hz(l, rate), PITCH_TOLERANCE);
+            }
+        }
+    }
+    VoiceKernel::Controls c;  // default: octave -1, note 3
+    CHECK_REL(kernelHz(c, 44100.f), 261.6256, 1e-6);  // C4
+    c.octaveKnob = -5, c.noteKnob = 0;
+    CHECK_REL(kernelHz(c, 44100.f), 13.75, 1e-6);  // A0
+    c.octaveKnob = 3, c.noteKnob = 11;
+    CHECK_REL(kernelHz(c, 44100.f), 6644.875, 1e-6);  // G#7
+    c.octaveKnob = 0, c.noteKnob = 0;
+    CHECK(VoiceKernel::frequency(VoiceKernel::semitonesFromC4(c)) == 440.f);  // A4, exactly
+    CHECK_REL(kernelHz(c, 44100.f), 440.0, 1e-6);
+}
+
+static void testPitchCv() {
+    for (const CvCase& k : LEGACY_CV) {
+        VoiceKernel::Controls c;
+        c.noteConnected = true, c.noteCv = k.volts;
+        CHECK_REL(kernelHz(c, 44100.f), hzFromA4(k.noteOnly), PITCH_TOLERANCE);
+        c = VoiceKernel::Controls();
+        c.octaveConnected = true, c.octaveCv = k.volts;
+        CHECK_REL(kernelHz(c, 44100.f), hzFromA4(k.octaveOnly), PITCH_TOLERANCE);
+        c.noteConnected = true, c.noteCv = k.volts;
+        CHECK_REL(kernelHz(c, 44100.f), hzFromA4(k.both), PITCH_TOLERANCE);
+    }
+}
+
+// Pitch is right at any rate, including after a change of rate.
+static void testSampleRateChange() {
+    const float rates[] = {44100.f, 96000.f, 48000.f, 192000.f, 22050.f};
+    VoiceKernel v;
+    VoiceKernel::Controls c;
+    for (float rate : rates) {
+        for (int i = 0; i < 10; i++) {
+            float before = v.phase;
+            v.process(c, 1.f / rate);
+            double step = v.phase - before;
+            if (step < 0)
+                step += 1;
+            CHECK_REL(step * rate, hzFromA4(-9), 1e-4);  // C4
+        }
+    }
+}
+
+static void testSyncIsANoOp() {
+    for (int wave = 0; wave < 4; wave++) {
+        VoiceKernel plain, held, pulsed;
+        VoiceKernel::Controls c;
+        c.waveKnob = wave;
+        c.octaveKnob = 1;
+        VoiceKernel::Controls high = c;
+        high.sync = 10.f;
+        bool same = true;
+        for (int i = 0; i < 2000; i++) {
+            float out = plain.process(c, 1.f / 48000.f);
+            same &= out == held.process(high, 1.f / 48000.f);
+            same &= out == pulsed.process(i % 100 < 5 ? high : c, 1.f / 48000.f);
+        }
+        CHECK(same);
+    }
+}
+
+static void testWaveSelection() {
+    for (float volts = -12.f; volts <= 12.f; volts += 0.05f) {
+        legacy::VBNO v;
+        legacy::Controls l;
+        l.waveConnected = true, l.waveCv = volts;
+        v.process(l, 1.f / 44100.f);
+        CHECK(VoiceKernel::wave(toKernel(l)) == v.osc.wave);
+    }
+    for (float knob : {0.f, 1.f, 2.f, 3.f, 2.7f}) {
+        VoiceKernel::Controls c;
+        c.waveKnob = knob;
+        CHECK(VoiceKernel::wave(c) == (int)knob);
+    }
+}
+
+// The kernel's shapes are today's, bit for bit, over the whole cycle.
+static void testShapes() {
+    for (const ShapeCase& k : SHAPES) {
+        const float expected[] = {k.sine, k.triangle, k.saw, k.square};
+        for (int wave = 0; wave < 4; wave++)
+            CHECK_NEAR(5.f * VoiceKernel::shape(wave, k.phase), expected[wave], 1e-5);
+    }
+    bool same = true;
+    for (int i = 0; i < 4096; i++) {
+        legacy::Oscillator o;
+        o.phase = -0.5f + i / 4096.f;
+        for (int wave = 0; wave < 4; wave++) {
+            o.wave = wave;
+            same &= o.getVoltage() == 5.f * VoiceKernel::shape(wave, o.phase);
+        }
+    }
+    CHECK(same);
+}
+
+// Over 0.1 s the kernel's phase stays within 0.002 cycle (0.7 degrees) of today's oscillator. They drift apart by
+// the few ppm of pitch that today's float semitone constant is off by, plus float rounding in the phase sum.
+static void testPhaseMatchesLegacy() {
+    for (float rate : RATES) {
+        for (int octave = -5; octave <= 3; octave++) {
+            for (int note = 0; note <= 11; note++) {
+                legacy::VBNO old;
+                VoiceKernel now;
+                legacy::Controls l;
+                l.octaveKnob = octave, l.noteKnob = note;
+                double worst = 0;
+                for (int i = 0; i < rate / 10; i++) {
+                    old.process(l, 1.f / rate);
+                    now.process(toKernel(l), 1.f / rate);
+                    double d = std::fabs(old.osc.phase - now.phase);
+                    worst = std::fmax(worst, std::fmin(d, 1 - d));
+                }
+                CHECK_NEAR(worst, 0.0, 0.002);
+            }
+        }
+    }
+}
+
 int main() {
     testLegacyKnobPitch();
     testLegacyPitchCv();
@@ -259,5 +408,13 @@ int main() {
     testLegacySyncIsANoOp();
     testLegacyWaveSelection();
     testLegacyShapes();
+
+    testKnobPitch();
+    testPitchCv();
+    testSampleRateChange();
+    testSyncIsANoOp();
+    testWaveSelection();
+    testShapes();
+    testPhaseMatchesLegacy();
     return report();
 }

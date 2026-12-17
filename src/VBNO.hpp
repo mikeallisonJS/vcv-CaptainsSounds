@@ -1,6 +1,6 @@
 #pragma once
 #include "CSModule.hpp"
-#include "Oscillator.hpp"
+#include "VoiceKernel.hpp"
 
 
 namespace captainssounds {
@@ -23,21 +23,13 @@ namespace captainssounds {
             NUM_OUTPUTS
         };
 
-        Oscillator osc;
-        float semitones;
-        float octavesFromA4;
-        float octaveInputV;
-        float notesFromA;
-        float noteInputV;
-        float waveInputV;
+        VoiceKernel voice;
 
         VBNO() {
-            octavesFromA4 = -1.f;  // C4
-            notesFromA = 3.f;      // C
             config(NUM_PARAMS, NUM_INPUTS, NUM_OUTPUTS);
-            configParam(OCTAVE_PARAM, -5.f, 3.f, octavesFromA4, "Octave");
-            configParam(NOTE_PARAM, 0.f, 11.f, notesFromA, "Base note");
-            configParam(WAVE_PARAM, 0.f, (osc.NUM_WAVES - 1), (osc.wave), "Wave shape");
+            configParam(OCTAVE_PARAM, -5.f, 3.f, VoiceKernel::DEFAULT_OCTAVE, "Octave");
+            configParam(NOTE_PARAM, 0.f, 11.f, VoiceKernel::DEFAULT_NOTE, "Base note");
+            configParam(WAVE_PARAM, 0.f, VoiceKernel::NUM_WAVES - 1, VoiceKernel::SINE, "Wave shape");
         }
 
         void process(const ProcessArgs& args) override;
