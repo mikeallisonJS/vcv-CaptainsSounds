@@ -296,17 +296,41 @@ static void testKnobPitch() {
     CHECK_REL(kernelHz(c, 44100.f), 440.0, 1e-6);
 }
 
+// Pitch CV is 1V/oct with 0 V = C4 (semitones from A4; the other knob at its default).
+static const CvCase CV_1V_OCT[] = {
+    {0.f, -9, -9, -9},          // C4, C4, C4
+    {0.25f, -6, -9, -6},        // D#4, C4, D#4
+    {0.75f, 0, -9, 0},          // A4, C4, A4
+    {0.9167f, 2, -9, 2},        // B4, C4, B4
+    {1.0f, -9, 3, 3},           // C4, C5, C5
+    {-0.25f, 0, -21, -12},      // A4, C3, A3
+    {-0.75f, -6, -21, -18},     // D#4, C3, D#3
+};
+
 static void testPitchCv() {
-    for (const CvCase& k : LEGACY_CV) {
+    for (const CvCase& k : CV_1V_OCT) {
         VoiceKernel::Controls c;
         c.noteConnected = true, c.noteCv = k.volts;
-        CHECK_REL(kernelHz(c, 44100.f), hzFromA4(k.noteOnly), PITCH_TOLERANCE);
+        CHECK_REL(kernelHz(c, 44100.f), hzFromA4(k.noteOnly), 1e-6);
         c = VoiceKernel::Controls();
         c.octaveConnected = true, c.octaveCv = k.volts;
-        CHECK_REL(kernelHz(c, 44100.f), hzFromA4(k.octaveOnly), PITCH_TOLERANCE);
+        CHECK_REL(kernelHz(c, 44100.f), hzFromA4(k.octaveOnly), 1e-6);
         c.noteConnected = true, c.noteCv = k.volts;
-        CHECK_REL(kernelHz(c, 44100.f), hzFromA4(k.both), PITCH_TOLERANCE);
+        CHECK_REL(kernelHz(c, 44100.f), hzFromA4(k.both), 1e-6);
     }
+    // The same V/oct into both plays the nearest semitone, across A2..C6 including A, A# and B.
+    for (int semitone = -15; semitone <= 24; semitone++) {
+        for (float offset : {-0.4f, -0.1f, 0.f, 0.1f, 0.4f}) {
+            VoiceKernel::Controls c;
+            c.octaveConnected = c.noteConnected = true;
+            c.octaveCv = c.noteCv = (semitone + offset) / 12.f;
+            CHECK(VoiceKernel::semitonesFromC4(c) == semitone);
+        }
+    }
+    // Octave CV picks the octave the knob would: 0 V is octave knob -1, so note knob A plays A3.
+    VoiceKernel::Controls c;
+    c.octaveConnected = true, c.noteKnob = 0.f;
+    CHECK(VoiceKernel::semitonesFromC4(c) == -3);
 }
 
 // Pitch is right at any rate, including after a change of rate.

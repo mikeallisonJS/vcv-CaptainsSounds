@@ -39,12 +39,11 @@ namespace captainssounds {
         static float octaveKnobSemitones(float knob) { return 12.f * (knob + 1.f); }
         // Note knob: A, A# and B sit below C, so octave -1 runs A3..G#4.
         static float noteKnobSemitones(float knob) { return knob - 3.f; }
-        static float octaveCvSemitones(float volts) { return 12.f * std::round(volts); }
-        static float noteCvSemitones(float volts) {
-            float integerPart = 0.f;
-            float note = std::round(std::modf(volts, &integerPart) * 12.f) + 3.f;
-            return (note <= 11.f ? note : note + 9.f) - 3.f;
-        }
+        // Pitch CV is 1V/oct with 0 V = C4. Octave CV takes the volts rounded down (0 V = octave 4, -0.25 V =
+        // octave 3); note CV takes the nearest semitone above C in the fractional part. With the same V/oct in
+        // both, VBNO plays the nearest semitone to it (0.99 V rounds up to the next C).
+        static float octaveCvSemitones(float volts) { return 12.f * std::floor(volts); }
+        static float noteCvSemitones(float volts) { return std::round((volts - std::floor(volts)) * 12.f); }
 
         static float semitonesFromC4(const Controls& c) {
             float octave = c.octaveConnected ? octaveCvSemitones(c.octaveCv) : octaveKnobSemitones(c.octaveKnob);
