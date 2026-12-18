@@ -98,7 +98,7 @@ Bug reports and feedback are welcome: please use the [issue tracker](https://git
 
 ## Acknowledgements
 
-The Moog Ladder filter dependency is provided by @ddiakopoulos under "The Unlicense" license. The original source code can be found [here](https://github.com/ddiakopoulos/MoogLadders).
+Dip's Moog ladder filter (`src/DipFilterKernel.hpp`) is adapted from @ddiakopoulos's MoogLadders, under "The Unlicense" license. The original source code can be found [here](https://github.com/ddiakopoulos/MoogLadders).
 
 Special thanks to [curlymorphic](https://github.com/curlymorphic) for finally resolving the pesky crashes caused by DBug and some 3rd party modules
 
@@ -116,12 +116,12 @@ Xcode Command Line Tools first.
 
 ```sh
 export RACK_DIR=/absolute/path/to/Rack-SDK
-make dep       # fetch the MoogLadders dependency into dep/
+make dep       # fetch dependencies into dep/ (none today)
 make install   # build and install into your local Rack plugins folder
 make dist      # build dist/CaptainsSounds-<version>-<platform>.vcvplugin
 ```
 
-`make -C tests` runs the DBug protocol unit tests (host compiler only, no SDK needed).
+`make -C tests` runs the DBug protocol and kernel unit tests (host compiler only, no SDK needed).
 `tests/headless/run.sh /path/to/Rack2Free` runs a DBug test patch in headless Rack 2 (lin-x64) and checks it doesn't
 crash; open `tests/headless/dbug.vcv` in Rack to see the same patch.
 

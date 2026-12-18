@@ -19,7 +19,7 @@ curl -fsSLO "https://vcvrack.com/downloads/Rack-SDK-2.6.6-$PLATFORM.zip"
 unzip "Rack-SDK-2.6.6-$PLATFORM.zip"          # unpacks to ./Rack-SDK (git-ignored)
 rm "Rack-SDK-2.6.6-$PLATFORM.zip"
 export RACK_DIR="$PWD/Rack-SDK"
-make dep                                      # fetches MoogLadders into dep/ (needs network, wget, unzip)
+make dep                                      # fetches dependencies into dep/ (none today)
 make dist                                     # -> dist/CaptainsSounds-<version>-<platform>.vcvplugin
 make install                                  # optional: copy it into your local Rack plugins folder
 ```

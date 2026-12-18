@@ -8,6 +8,8 @@
   wave's cycle. It used to do nothing audible.
 - Dip's DSP is now a filter kernel with unit tests; it sounds the same. It no longer reads an uninitialised sample
   rate when created, and recomputes a cutoff only when its knob, CV or the sample rate changes.
+- The build no longer downloads MoogLadders: Dip's ladder filter lives in `src/DipFilterKernel.hpp` and used only
+  its value of pi.
 
 ### 2.1.0
 - Bring back DBug for Rack 2 (#39). It now uses a small versioned protocol over Rack's expander messages
