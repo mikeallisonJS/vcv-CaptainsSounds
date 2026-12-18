@@ -6,7 +6,7 @@ SANITIZE ?= -fsanitize=address,undefined -fno-sanitize-recover=all
 TEST_FLAGS := -std=c++17 -g -O1 -Wall -Wextra -Werror -I../src $(SANITIZE)
 
 BUILD := ../build/tests
-TESTS := test_dbug test_vbno
+TESTS := test_dbug test_vbno test_dip
 
 # Rebuilt on every run (small files), so a build with other SANITIZE/TEST_CXX settings is never reused.
 .PHONY: test clean FORCE

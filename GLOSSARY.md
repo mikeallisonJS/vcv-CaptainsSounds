@@ -23,8 +23,10 @@ wave (sine, triangle, saw, square, +/-5 V). Tested in `tests/test_vbno.cpp`.
 
 ## Dip filter kernel
 
-Dip's kernel (planned): takes the LP and HP knob values (0..1) and the sample rate, maps them to cutoff frequencies
-and returns the low-pass and high-pass outputs.
+Dip's kernel, `captainssounds::DipFilterKernel` in `src/DipFilterKernel.hpp`. It maps the LP and HP knob values
+(0..1) to cutoffs (10 Hz * 1.081^(100 * knob), clamped to 10..22050 Hz at every sample rate), runs a Huovilainen
+Moog ladder low-pass at each cutoff, and returns LP (the low-pass) and HP (the input minus the low-pass at the HP
+cutoff); Dip outputs their mean, clamped to +/-5 V. Tested in `tests/test_dip.cpp`.
 
 ## Control-input kernel
 

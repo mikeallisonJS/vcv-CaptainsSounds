@@ -6,6 +6,10 @@
   same V/oct into both plays its nearest semitone. A, A# and B no longer jump 21 semitones up (0.75 V was F#5, now A4).
 - VBNO's sync input is a hard sync: each rising edge (0 V to 1 V or more, such as MIDI-CV's retrigger) restarts the
   wave's cycle. It used to do nothing audible.
+- Dip's DSP is now a filter kernel with unit tests; it sounds the same. It no longer reads an uninitialised sample
+  rate when created, and recomputes a cutoff only when its knob, CV or the sample rate changes.
+- The build no longer downloads MoogLadders: Dip's ladder filter lives in `src/DipFilterKernel.hpp` and used only
+  its value of pi.
 
 ### 2.1.0
 - Bring back DBug for Rack 2 (#39). It now uses a small versioned protocol over Rack's expander messages

@@ -19,7 +19,7 @@ curl -fsSLO "https://vcvrack.com/downloads/Rack-SDK-2.6.6-$PLATFORM.zip"
 unzip "Rack-SDK-2.6.6-$PLATFORM.zip"          # unpacks to ./Rack-SDK (git-ignored)
 rm "Rack-SDK-2.6.6-$PLATFORM.zip"
 export RACK_DIR="$PWD/Rack-SDK"
-make dep                                      # fetches MoogLadders into dep/ (needs network, wget, unzip)
+make dep                                      # fetches dependencies into dep/ (none today)
 make dist                                     # -> dist/CaptainsSounds-<version>-<platform>.vcvplugin
 make install                                  # optional: copy it into your local Rack plugins folder
 ```
@@ -74,8 +74,9 @@ workflow and the SDK version above.
 - C++17, `.clang-format` (Chromium, 4-space indent, no column limit). Keep edits minimal and in the existing style.
 - Everything lives in `namespace captainssounds` except the plugin glue (`pluginInstance`, `init`, the `modelX`
   globals), which is at global scope; reuse helpers in `src/captainssounds.hpp`
-  (`clamp10VUnipolar`, `clamp10VBipolar`, `clamp5VBipolar`, `decimalToHz`/`hzToDecimal`, `EQParamQuantity`).
-- DSP lives in Rack-free **kernels** (see `GLOSSARY.md`), such as `src/VoiceKernel.hpp` for VBNO: no `rack.hpp`, so
+  (`clamp10VUnipolar`, `clamp10VBipolar`, `clamp5VBipolar`). Dip's knob-to-Hz mapping is
+  `DipFilterKernel::knobToHz`/`hzToKnob`, shown on the knobs by `CutoffParamQuantity` (`src/Dip.hpp`).
+- DSP lives in Rack-free **kernels** (see `GLOSSARY.md`), such as `src/VoiceKernel.hpp` for VBNO and `src/DipFilterKernel.hpp` for Dip: no `rack.hpp`, so
   `tests/` builds them without the SDK. A module's `process()` only reads ports and knobs, calls its kernel and writes
   outputs. Change a kernel's sound only with tests in `tests/` that pin the old and new values.
 - Modules derive from `CSModule` (`src/CSModule.hpp`); widgets from `CSModuleWidget` / `CSSplitModuleWidget`

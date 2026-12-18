@@ -8,13 +8,8 @@ RACK_DIR ?= Rack-SDK
 endif
 RACK_DIR ?= ../..
 
-# MoogLadders (header-only use), pinned so every build gets the same source.
-MOOGLADDERS_COMMIT := fd147415573e723ba102dfc63dc46af0b7fe55b9
-MOOGLADDERS_SHA256 := 687351d86579762c57240a1acc7632c33bf8ed51ab9582da8ebbe925936d4873
-moogFilters := dep/MoogLadders-$(MOOGLADDERS_COMMIT)/src
-
 # FLAGS will be passed to both the C and C++ compiler
-FLAGS += -I$(moogFilters)
+FLAGS +=
 CFLAGS +=
 CXXFLAGS += -std=c++17
 
@@ -32,13 +27,8 @@ DISTRIBUTABLES += $(wildcard LICENSE*)
 
 OBJECTS +=
 
-# Dependencies
-DEPS += $(moogFilters)
-
-$(moogFilters):
-	cd dep && $(WGET) https://github.com/mikeallisonJS/MoogLadders/archive/$(MOOGLADDERS_COMMIT).zip
-	cd dep && $(SHA256) $(MOOGLADDERS_COMMIT).zip $(MOOGLADDERS_SHA256)
-	cd dep && $(UNZIP) $(MOOGLADDERS_COMMIT).zip
+# Dependencies: none. A new one goes in DEPS, downloaded pinned to a commit and checked with $(SHA256).
+DEPS +=
 
 # Include the Rack plugin Makefile framework
 include $(RACK_DIR)/plugin.mk

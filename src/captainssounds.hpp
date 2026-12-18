@@ -4,10 +4,6 @@
 
 namespace captainssounds {
     const int LOGO_Y_POS = 345;
-    const int DEFAULT_SAMPLERATE = 44100;
-    const int MAX_FILTER_HZ = DEFAULT_SAMPLERATE / 2;
-    const int MIN_FILTER_HZ = 10;
-    const float FILTER_PARAM_INCREMENT = 1.081f;  // fiddly, but based on: 100th root of MAX_FILTER_HZ
 
     // Generic Math
     template <typename T>

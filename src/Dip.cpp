@@ -1,11 +1,27 @@
 #include "Dip.hpp"
-#include <math.h>
 #include <rack.hpp>
 #include "DBug.hpp"
 #include "plugin.hpp"
 
 using namespace captainssounds;
 using namespace rack;
+
+float CutoffParamQuantity::getDisplayValue() {
+    float value = getValue();
+    if (!module)
+        return value;
+    return DipFilterKernel::knobToHz(value);
+}
+
+void CutoffParamQuantity::setDisplayValue(float displayValue) {
+    if (!module)
+        return;
+    setValue(DipFilterKernel::hzToKnob(displayValue));
+}
+
+void Dip::onSampleRateChange(const SampleRateChangeEvent& e) {
+    filter.setSampleRate(e.sampleRate);
+}
 
 void Dip::process(const ProcessArgs& args) {
     // don't waste time if there is no input
@@ -14,39 +30,23 @@ void Dip::process(const ProcessArgs& args) {
 
     float inputV = inputs[INPUT].getVoltage();
 
+    // A patched CV (0..10 V) replaces its knob.
     float lpParam = params[LP_PARAM].getValue();
-    // Use Low pass CV if connected
-    float lpInputV;
-    if (inputs[LP_INPUT].isConnected()) {
-        lpInputV = clamp10VUnipolar(inputs[LP_INPUT].getVoltage());
-        lpParam = lpInputV / 10.f;
-    }
-    float lpFrequency = decimalToHz(lpParam);
-    lpFilter.sampleRate = args.sampleRate;
-    lpFilter.setCutoff(lpFrequency);
-    lpFilter.process(inputV);
-
+    if (inputs[LP_INPUT].isConnected())
+        lpParam = clamp10VUnipolar(inputs[LP_INPUT].getVoltage()) / 10.f;
     float hpParam = params[HP_PARAM].getValue();
-    // Use HP CV if connected
-    float hpInputV;
-    if (inputs[HP_INPUT].isConnected()) {
-        hpInputV = clamp10VUnipolar(inputs[HP_INPUT].getVoltage());
-        hpParam = hpInputV / 10.f;
-    }
-    float hpFrequency = decimalToHz(hpParam);
-    hpFilter.sampleRate = args.sampleRate;
-    hpFilter.setCutoff(hpFrequency);
-    hpFilter.process(inputV);
+    if (inputs[HP_INPUT].isConnected())
+        hpParam = clamp10VUnipolar(inputs[HP_INPUT].getVoltage()) / 10.f;
 
-    float outputV = clamp5VBipolar((lpFilter.output + (inputV - hpFilter.output)) / 2.f);
+    float outputV = DipFilterKernel::mix(filter.process(inputV, lpParam, hpParam));
     outputs[OUTPUT].setVoltage(outputV);
 
     // Debug messages
     if (dBugConnected() && isDBugRefresh()) {
         snprintf(debugMsg[0], sizeof(debugMsg[0]), "LP Param: %f", lpParam);
-        snprintf(debugMsg[1], sizeof(debugMsg[1]), "LP Freq: %f", lpFrequency);
+        snprintf(debugMsg[1], sizeof(debugMsg[1]), "LP Freq: %f", filter.lpHz());
         snprintf(debugMsg[2], sizeof(debugMsg[2]), "HP Param: %f", hpParam);
-        snprintf(debugMsg[3], sizeof(debugMsg[3]), "HP Freq: %f", hpFrequency);
+        snprintf(debugMsg[3], sizeof(debugMsg[3]), "HP Freq: %f", filter.hpHz());
         snprintf(debugMsg[4], sizeof(debugMsg[4]), "Input Voltage: %f", inputV);
         snprintf(debugMsg[5], sizeof(debugMsg[5]), "Output Voltage: %f", outputV);
 
