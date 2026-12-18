@@ -1,4 +1,4 @@
-// Characterisation tests for Dip's filter. Run with `make -C tests`.
+// Tests for Dip's filter kernel (src/DipFilterKernel.hpp). Run with `make -C tests`.
 //
 // `legacy` below is a copy of today's maths: decimalToHz/hzToDecimal (src/plugin.cpp), the constants they use
 // (src/captainssounds.hpp), HuovilainenMoogFilter and CSFilterBase (src/filters/) and the DSP in Dip::process, all
@@ -9,7 +9,10 @@
 #include <cmath>
 #include <cstring>
 #include <initializer_list>
+#include "DipFilterKernel.hpp"
 #include "check.hpp"
+
+using captainssounds::DipFilterKernel;
 
 #define MOOG_PI 3.14159265358979323846264338327950288
 
@@ -204,6 +207,81 @@ static void testLegacyOutputs() {
     }
 }
 
+// ---- The filter kernel reproduces today's output bit for bit ----
+
+static void testCutoffCurve() {
+    bool same = true;
+    for (int i = -100; i <= 1100; i++) {
+        float knob = i / 1000.f;
+        same &= DipFilterKernel::knobToHz(knob) == legacy::decimalToHz(knob);
+    }
+    for (float hz = 1.f; hz < 40000.f; hz *= 1.01f)
+        same &= DipFilterKernel::hzToKnob(hz) == legacy::hzToDecimal(hz);
+    CHECK(same);
+    CHECK(DipFilterKernel::knobToHz(0.f) == 10.f);
+    CHECK(DipFilterKernel::knobToHz(1.f) == 22050.f);
+}
+
+// Runs today's Dip and the kernel side by side on the fixed input. knobs(i) gives the LP and HP knob and the
+// sample rate for sample i; returns true if every LP, HP and mix sample is identical.
+template <typename Knobs>
+static bool sameAsLegacy(int samples, Knobs knobs) {
+    legacy::Dip old;
+    DipFilterKernel now;
+    bool same = true;
+    for (int i = 0; i < samples; i++) {
+        float lp, hp, rate;
+        knobs(i, lp, hp, rate);
+        now.setSampleRate(rate);
+        float in = testInput(i, rate);
+        float mix = old.process(in, lp, hp, rate);
+        DipFilterKernel::Output o = now.process(in, lp, hp);
+        same &= o.lp == old.lp && o.hp == old.hp && DipFilterKernel::mix(o) == mix;
+        same &= now.lpHz() == legacy::decimalToHz(lp) && now.hpHz() == legacy::decimalToHz(hp);
+    }
+    return same;
+}
+
+static void testOutputs() {
+    for (const OutputCase& k : OUTPUTS) {
+        CHECK(sameAsLegacy((int)(k.rate / 10), [&](int, float& lp, float& hp, float& rate) {
+            lp = k.lpKnob, hp = k.hpKnob, rate = k.rate;
+        }));
+        DipFilterKernel now(k.rate);
+        Rms r;
+        int n = (int)(k.rate / 10);
+        for (int i = 0; i < n; i++) {
+            DipFilterKernel::Output o = now.process(testInput(i, k.rate), k.lpKnob, k.hpKnob);
+            float mix = DipFilterKernel::mix(o);
+            r.lp += o.lp * o.lp, r.hp += o.hp * o.hp, r.mix += mix * mix;
+        }
+        CHECK_REL(std::sqrt(r.lp / n), k.lpRms, 1e-5);
+        CHECK_REL(std::sqrt(r.hp / n), k.hpRms, 1e-5);
+        CHECK_REL(std::sqrt(r.mix / n), k.mixRms, 1e-5);
+    }
+}
+
+// Knobs that move every sample, jump, sit still and come back, and sample-rate changes mid-run, so the kernel
+// recomputing a cutoff only on change is checked against today's every-sample recompute.
+static void testMovingKnobsAndRates() {
+    for (float rate : RATES) {
+        CHECK(sameAsLegacy(20000, [&](int i, float& lp, float& hp, float& r) {
+            lp = 0.5f + 0.5f * std::sin(i * 0.001f);
+            hp = 1.f - lp;
+            r = rate;
+        }));
+        CHECK(sameAsLegacy(20000, [&](int i, float& lp, float& hp, float& r) {
+            lp = (i / 3000) % 2 ? 0.9f : 0.1f;
+            hp = (i / 1700) % 3 * 0.4f;
+            r = rate;
+        }));
+    }
+    CHECK(sameAsLegacy(40000, [&](int i, float& lp, float& hp, float& r) {
+        lp = 0.4f, hp = 0.6f;
+        r = RATES[(i / 7000) % 3];
+    }));
+}
+
 int main(int argc, char**) {
     if (argc > 1) {  // print the golden table: test_dip --record
         const float knobs[][2] = {{0.4f, 0.6f}, {0.f, 1.f}, {1.f, 0.f}, {0.5f, 0.5f}, {0.9f, 0.2f}, {0.6f, 0.4f}};
@@ -217,5 +295,9 @@ int main(int argc, char**) {
     }
     testLegacyCutoffCurve();
     testLegacyOutputs();
+
+    testCutoffCurve();
+    testOutputs();
+    testMovingKnobsAndRates();
     return report();
 }
