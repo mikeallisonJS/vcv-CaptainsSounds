@@ -8,6 +8,7 @@
   wave's cycle. It used to do nothing audible.
 - Dip's DSP is now a filter kernel with unit tests; it sounds the same. It no longer reads an uninitialised sample
   rate when created, and recomputes a cutoff only when its knob, CV or the sample rate changes.
+- Tidy the headers and remove dead code; no change to sound or panels.
 - The build no longer downloads MoogLadders: Dip's ladder filter lives in `src/DipFilterKernel.hpp` and used only
   its value of pi.
 

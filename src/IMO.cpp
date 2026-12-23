@@ -1,5 +1,7 @@
 #include "IMO.hpp"
-#include "captainssounds.hpp"
+#include <rack.hpp>
+#include "CSModuleWidget.hpp"
+#include "plugin.hpp"
 
 using namespace captainssounds;
 

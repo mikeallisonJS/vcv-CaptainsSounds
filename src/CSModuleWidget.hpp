@@ -4,7 +4,6 @@
 using namespace rack;
 
 namespace captainssounds {
-    const int TOP_ROW_POS = 40;
     // Single column grid widget
     struct CSModuleWidget : ModuleWidget {
         const int SCREW_BOTTOM_Y_POS = 365;
@@ -21,11 +20,7 @@ namespace captainssounds {
         const int INPUT_ROW_1_POS = 265;
         const int OUTPUT_ROW_BOTTOM_POS = 320;
 
-        const int LIGHT_COLUMN_POSITIONS[3] = {5, 12, 19};
-
         int hp = 1;
-
-        bool dBugConnected;
 
         CSModuleWidget() {}
 

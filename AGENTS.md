@@ -73,13 +73,16 @@ workflow and the SDK version above.
 
 - C++17, `.clang-format` (Chromium, 4-space indent, no column limit). Keep edits minimal and in the existing style.
 - Everything lives in `namespace captainssounds` except the plugin glue (`pluginInstance`, `init`, the `modelX`
-  globals), which is at global scope; reuse helpers in `src/captainssounds.hpp`
-  (`clamp10VUnipolar`, `clamp10VBipolar`, `clamp5VBipolar`). Dip's knob-to-Hz mapping is
-  `DipFilterKernel::knobToHz`/`hzToKnob`, shown on the knobs by `CutoffParamQuantity` (`src/Dip.hpp`).
+  globals), which is at global scope and declared once, in `src/plugin.hpp`; nothing else goes in that header.
+  `src/captainssounds.hpp` holds the voltage clamps more than one Rack module uses (`clamp10VUnipolar`,
+  `clamp5VBipolar`); use Rack's `clamp` otherwise, and keep a helper only one file uses in that file. Dip's
+  knob-to-Hz mapping is `DipFilterKernel::knobToHz`/`hzToKnob`, shown on the knobs by `CutoffParamQuantity`
+  (`src/Dip.hpp`). Each file includes what it uses.
 - DSP lives in Rack-free **kernels** (see `GLOSSARY.md`), such as `src/VoiceKernel.hpp` for VBNO and `src/DipFilterKernel.hpp` for Dip: no `rack.hpp`, so
   `tests/` builds them without the SDK. A module's `process()` only reads ports and knobs, calls its kernel and writes
   outputs. Change a kernel's sound only with tests in `tests/` that pin the old and new values.
-- Modules derive from `CSModule` (`src/CSModule.hpp`); widgets from `CSModuleWidget` / `CSSplitModuleWidget`
+- Rack modules derive from `CSModule` (`src/CSModule.hpp`), the DBug sender base; the Blanks, which have no ports,
+  derive from `rack::Module`. Widgets derive from `CSModuleWidget` / `CSSplitModuleWidget`
   (`addScrews`, `addParamKnob`, `addParamKnobWithInput`, `addInputJack`, `addOutputJack`). Set `hp` before layout.
 - Enums `ParamIds`, `InputIds`, `OutputIds`, `LightIds` with `NUM_*` terminators; `config(...)`, `configParam(...)`.
 - A new module needs all of: `src/X.hpp`/`src/X.cpp` (DSP + widget, and `Model* modelX = createModel<X, XWidget>("X")`
