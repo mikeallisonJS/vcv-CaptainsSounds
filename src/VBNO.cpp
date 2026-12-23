@@ -1,4 +1,7 @@
 #include "VBNO.hpp"
+#include <rack.hpp>
+#include "CSModuleWidget.hpp"
+#include "plugin.hpp"
 
 using namespace captainssounds;
 

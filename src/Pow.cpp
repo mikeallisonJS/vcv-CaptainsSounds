@@ -1,5 +1,8 @@
 #include "Pow.hpp"
+#include <rack.hpp>
+#include "CSModuleWidget.hpp"
 #include "captainssounds.hpp"
+#include "plugin.hpp"
 
 using namespace captainssounds;
 

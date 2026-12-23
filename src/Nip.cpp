@@ -1,5 +1,9 @@
 #include "Nip.hpp"
+#include <cstdio>
+#include <rack.hpp>
+#include "CSModuleWidget.hpp"
 #include "captainssounds.hpp"
+#include "plugin.hpp"
 
 using namespace captainssounds;
 
@@ -51,7 +55,7 @@ void Nip::process(const ProcessArgs& args) {
         inputUpsampler[i].process(inputV, inputBuffer);
         for (int j = 0; j < UPSAMPLES; j++) {
             outputBuffer[j] = clamp5VBipolar(inputBuffer[j] * gainValue);
-            clippedOutputBuffer[j] = tclamp(outputBuffer[j], -ceilValue, ceilValue);
+            clippedOutputBuffer[j] = rack::math::clamp(outputBuffer[j], -ceilValue, ceilValue);
         }
         float output = outputDecimator[i].process(outputBuffer);
         float clippedOutput = clippedOutputDecimator[i].process(clippedOutputBuffer);

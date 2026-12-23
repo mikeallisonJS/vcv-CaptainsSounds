@@ -1,7 +1,7 @@
 #pragma once
+#include <rack.hpp>
 #include "CSModule.hpp"
 #include "DipFilterKernel.hpp"
-#include "plugin.hpp"
 
 using namespace rack;
 
@@ -41,5 +41,3 @@ namespace captainssounds {
         void process(const ProcessArgs& args) override;
     };
 }  // namespace captainssounds
-
-extern Model* modelDip;

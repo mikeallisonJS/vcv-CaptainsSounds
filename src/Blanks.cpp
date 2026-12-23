@@ -1,19 +1,13 @@
 #include "Blanks.hpp"
+#include "CSModuleWidget.hpp"
+#include "plugin.hpp"
+
+using namespace rack;
+using namespace captainssounds;
 
 // TODO: Remove need for full svg panels, use draw methods and logo svg. Possibly resizeable
 
 namespace captainssounds {
-    // struct BlankWidget : ModuleWidget {
-    // 	BlankWidget() {}
-    // 	BlankWidget(Module* module) {
-    // 		setModule(module);
-    // 	}
-    // void draw(const DrawArgs& args) override {
-    // 	nvgFillColor(args.vg, captainssounds::PANEL_BG_COLOR);
-    // 	nvgFill(args.vg);
-    // }
-    // };
-
     struct Blank901Widget : CSModuleWidget {
         Blank901Widget(Module* module) {
             hp = 1;

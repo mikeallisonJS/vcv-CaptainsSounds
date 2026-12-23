@@ -1,8 +1,13 @@
 #include "MIO.hpp"
-#include <math.h>
-#include "captainssounds.hpp"
+#include <rack.hpp>
+#include "CSModuleWidget.hpp"
+#include "plugin.hpp"
 
 using namespace captainssounds;
+
+static float clamp10VBipolar(float x) {
+    return rack::math::clamp(x, -10.f, 10.f);
+}
 
 void MIO::process(const ProcessArgs& args) {
     bool connectedA = outputs[OUTPUT_A].isConnected();

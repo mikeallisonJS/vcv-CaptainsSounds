@@ -9,6 +9,16 @@ code, a `rack::Module` subclass (`src/X.hpp`/`src/X.cpp`) plus its widget. Its `
 reads ports and knobs, calls a kernel and writes the outputs. Its param and port ids, their order and its slug are
 saved in patches and never change.
 
+## Rack glue
+
+`src/plugin.hpp` and `src/plugin.cpp`: the `pluginInstance` Rack loads the plugin into, `init`, and one
+`extern Model* modelX` per Rack module. Nothing else lives there.
+
+## CSModule
+
+The DBug sender base (`src/CSModule.hpp`): it holds a Rack module's DBug lines and sends them over the DBug
+protocol. Every Rack module with ports derives from it; the Blanks derive from `rack::Module` directly.
+
 ## Kernel
 
 The DSP of a Rack module as plain C++ with no `#include <rack.hpp>`, so `tests/` can build and test it without the

@@ -3,9 +3,8 @@
 #include <rack.hpp>
 #include "DBugProtocol.hpp"
 #include "DBugReceiver.hpp"
-#include "captainssounds.hpp"
-#include "plugin.hpp"
 
+using namespace rack;
 using namespace captainssounds;
 
 namespace captainssounds {
@@ -51,5 +50,3 @@ namespace captainssounds {
         void drawLayer(const DrawArgs& args, int layer) override;
     };
 }  // namespace captainssounds
-
-extern Model* modelDBug;

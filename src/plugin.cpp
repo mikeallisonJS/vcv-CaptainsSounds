@@ -1,5 +1,7 @@
 #include "plugin.hpp"
 
+using namespace rack;
+
 Plugin* pluginInstance;
 
 void init(Plugin* p) {

@@ -1,10 +1,9 @@
 #pragma once
 #include <rack.hpp>
+#include "plugin.hpp"
 
 using namespace rack;
 using namespace rack::componentlibrary;
-
-extern Plugin* pluginInstance;
 
 namespace captainssounds {
     namespace components {
@@ -21,12 +20,6 @@ namespace captainssounds {
         struct Round909Port : app::SvgPort {
             Round909Port() {
                 setSvg(APP->window->loadSvg(asset::plugin(pluginInstance, "res/Components/Round909Jack.svg")));
-            }
-        };
-
-        struct CSLogo : app::SvgScrew {
-            CSLogo() {
-                setSvg(APP->window->loadSvg(asset::system("res/CSlogo.svg")));
             }
         };
 
