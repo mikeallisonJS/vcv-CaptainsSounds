@@ -18,3 +18,6 @@
 *.exe
 
 Rack-SDK
+
+# Phoebe tenant secrets (phoebe.config.ts)
+.env
