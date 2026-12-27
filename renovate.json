@@ -3,13 +3,17 @@
   "extends": ["config:base"],
   "packageRules": [
     {
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions"
+    },
+    {
       "matchUpdateTypes": ["minor", "patch"],
       "matchCurrentVersion": "!/^0/",
       "automerge": true
     }
   ],
   "ignorePaths": ["**/node_modules/**", "**/bower_components/**"],
-  "prHourlyLimit": 2,
-  "prConcurrentLimit": 10,
+  "prHourlyLimit": 1,
+  "prConcurrentLimit": 4,
   "schedule": ["every weekend"]
 }
