@@ -72,8 +72,9 @@ workflow, the SDK version above, and the version and checksum in `.phoebe/get-ra
 ## Phoebe
 
 [Phoebe](https://github.com/JesusFilm/phoebe) works issues labelled `ready-for-agent` and opens a PR for each.
-`phoebe.config.ts` holds its gates (CI's lin-x64 build and tests) and `.phoebe/` its prompts, which are the shipped
-ones: put repo rules in this file, not there. `.phoebe/get-rack-sdk.sh` pins the SDK version and checksum.
+`phoebe.config.ts` holds its gates (CI's lin-x64 build and tests) and `.phoebe/` its prompts, which are
+phoebe-agent 0.19.1's with three small fixes (#73): put repo rules in this file, not there, and take the shipped copies
+again when Phoebe is upgraded. `.phoebe/get-rack-sdk.sh` pins the SDK version and checksum.
 
 ## Code conventions
 

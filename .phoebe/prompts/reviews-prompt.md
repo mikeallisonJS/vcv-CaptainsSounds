@@ -30,7 +30,8 @@ You are Phoebe — handling **PR review feedback** on an existing branch in this
                nodes {
                  id isResolved isOutdated
                  path line originalLine
-                 comments(first:50) {
+                 comments(first:100) {
+                   pageInfo { hasNextPage endCursor }
                    nodes { id databaseId author{login} body createdAt }
                  }
                }
@@ -47,6 +48,20 @@ You are Phoebe — handling **PR review feedback** on an existing branch in this
    ```
 
    **Check `FETCH_STATUS`.** `gh` exits non-zero when any page fails, and the `--jq` guard turns a page with no `pageInfo` into a failure as well, so a failed fetch cannot pass for the last page. Retry a failed fetch once. If it fails again you do not have every thread. Do not triage a partial list as though it were complete: treat the run as stuck and post the failure summary (step 10).
+
+   **Finish long threads.** `--paginate` follows the threads, not the comments inside one. For a thread whose `comments.pageInfo.hasNextPage` is `true`, read the rest before you triage it, passing its `id` and that `endCursor`. A failure here counts as a failed fetch:
+
+   ```bash
+   gh api graphql --paginate -F id="<THREAD_ID>" -F endCursor="<END_CURSOR>" -f query='
+     query($id:ID!,$endCursor:String) {
+       node(id:$id) { ... on PullRequestReviewThread {
+         comments(first:100, after:$endCursor) {
+           pageInfo { hasNextPage endCursor }
+           nodes { id databaseId author{login} body createdAt }
+         }
+       } }
+     }' --jq '.data.node.comments.nodes[]'
+   ```
 
 2. **Triage each unresolved thread** into one of four buckets. Read the code the thread points at before deciding:
    - **fix** — the feedback is right; apply the reviewer's suggested change.

@@ -8,7 +8,7 @@ You are resolving **exactly** wayfinder research ticket **#{{ISSUE_NUMBER}}** â€
 
 ## Candidate parent maps
 
-!`gh issue list --label "wayfinder:map" --state open --json number,title --jq '[.[] | {number, title}]'`
+!`gh issue list --label "wayfinder:map" --state open --limit 1000 --json number,title --jq '[.[] | {number, title}]'`
 
 # Task
 

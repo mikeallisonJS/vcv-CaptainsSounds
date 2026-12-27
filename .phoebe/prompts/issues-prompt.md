@@ -30,7 +30,9 @@ You are Phoebe — an autonomous coding agent working on issue **#{{ISSUE_NUMBER
    - Note any blockers for the next iteration
 6. **PR** — open a pull request targeting `{{PR_BASE}}` (the default branch, or the blocker's branch when this issue's work is stacked). The body MUST include `Closes #{{ISSUE_NUMBER}}` so the issue closes automatically on merge:
    ```sh
-   gh pr create --base {{PR_BASE}} --title "Phoebe: <title>" --body "Closes #{{ISSUE_NUMBER}}\n\n<summary>"
+   gh pr create --base {{PR_BASE}} --title "Phoebe: <title>" --body "Closes #{{ISSUE_NUMBER}}
+
+   <summary>"
    ```
 7. **Address** — leave a pointer comment on the issue:
    ```sh
