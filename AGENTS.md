@@ -98,3 +98,23 @@ again when Phoebe is upgraded. `.phoebe/get-rack-sdk.sh` pins the SDK version an
 - Module behaviour and DSP are user-facing: patches saved in Rack depend on param/port order and slugs. Never reorder
   enums or rename slugs; a behaviour change bumps the version.
 - `make`-centric: no npm/yarn/pnpm here.
+
+## Agent skills
+
+Skills live in `.agents/skills/`, symlinked into `.claude/skills/`, installed from `mattpocock/skills` and pinned by
+`skills-lock.json`. Don't edit them here; update with `npx skills update -p -y` (the one use of `npx` in this repo).
+A skill added to the lock also needs its line in `.coderabbit.yaml`.
+
+### Issue tracker
+
+GitHub Issues on `mikeallisonJS/vcv-CaptainsSounds`, via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five defaults (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`).
+`ready-for-agent` sets Phoebe to work. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` at the root, and `docs/adr/` once there is a decision to record. See
+`docs/agents/domain.md`.
