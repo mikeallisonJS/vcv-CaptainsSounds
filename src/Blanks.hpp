@@ -1,8 +1,8 @@
 #pragma once
-#include "CSModule.hpp"
+#include <rack.hpp>
 
 namespace captainssounds {
-    struct BlankModule : CSModule {
+    struct BlankModule : rack::Module {
         BlankModule() { config(0, 0, 0); }
     };
 
@@ -11,8 +11,3 @@ namespace captainssounds {
     struct Blank904 : BlankModule {};
     struct Blank908 : BlankModule {};
 }  // namespace captainssounds
-
-extern Model* modelBlank901;
-extern Model* modelBlank902;
-extern Model* modelBlank904;
-extern Model* modelBlank908;

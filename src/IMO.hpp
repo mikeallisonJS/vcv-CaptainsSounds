@@ -1,4 +1,5 @@
 #pragma once
+#include <rack.hpp>
 #include "CSModule.hpp"
 
 namespace captainssounds {

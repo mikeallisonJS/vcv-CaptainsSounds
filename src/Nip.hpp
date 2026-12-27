@@ -43,9 +43,8 @@ namespace captainssounds {
         dsp::Decimator<UPSAMPLES, 8> outputDecimator[NUM_POLY_CHANNELS];
 
         Nip() {
-            CSModule();
             config(NUM_PARAMS, NUM_INPUTS, NUM_OUTPUTS, NUM_LIGHTS);
-            configParam(GAIN_INPUT, 0.f, 200.f, 100.f, "Gain", "%");
+            configParam(GAIN_PARAM, 0.f, 200.f, 100.f, "Gain", "%");
             configParam(CEIL_PARAM, 0.f, 100.f, 100.f, "Ceiling", "%");
             lightDivider.setDivision(16);
         }
@@ -53,5 +52,3 @@ namespace captainssounds {
         void process(const ProcessArgs& args) override;
     };
 }  // namespace captainssounds
-
-extern Model* modelNip;

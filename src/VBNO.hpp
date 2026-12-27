@@ -1,4 +1,5 @@
 #pragma once
+#include <rack.hpp>
 #include "CSModule.hpp"
 #include "VoiceKernel.hpp"
 
@@ -35,5 +36,3 @@ namespace captainssounds {
         void process(const ProcessArgs& args) override;
     };
 }  // namespace captainssounds
-
-extern Model* modelVBNO;

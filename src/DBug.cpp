@@ -1,5 +1,7 @@
 #include "DBug.hpp"
+#include <cstdio>
 #include <rack.hpp>
+#include "CSModuleWidget.hpp"
 #include "plugin.hpp"
 
 using namespace captainssounds;

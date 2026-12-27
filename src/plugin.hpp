@@ -1,29 +1,19 @@
+// The plugin's Rack glue: the Plugin and each Rack module's Model.
 #pragma once
 #include <rack.hpp>
-#include "CSModuleWidget.hpp"
-#include "captainssounds.hpp"
-#include "components.hpp"
 
-using namespace rack;
-using namespace captainssounds;
-using namespace captainssounds::components;
+// Defined in plugin.cpp
+extern rack::Plugin* pluginInstance;
 
-namespace captainssounds {
-    const NVGcolor PANEL_BG_COLOR = nvgRGBA(0xdf, 0xdb, 0xda, 0xff);
-}  // namespace captainssounds
-
-// Declare the Plugin, defined in plugin.cpp
-extern Plugin* pluginInstance;
-
-// Declare each Model, defined in each module source file
-extern Model* modelBlank901;
-extern Model* modelBlank902;
-extern Model* modelBlank904;
-extern Model* modelBlank908;
-extern Model* modelDBug;
-extern Model* modelDip;
-extern Model* modelIMO;
-extern Model* modelMIO;
-extern Model* modelNip;
-extern Model* modelPow;
-extern Model* modelVBNO;
+// Defined in each Rack module's source file
+extern rack::Model* modelBlank901;
+extern rack::Model* modelBlank902;
+extern rack::Model* modelBlank904;
+extern rack::Model* modelBlank908;
+extern rack::Model* modelDBug;
+extern rack::Model* modelDip;
+extern rack::Model* modelIMO;
+extern rack::Model* modelMIO;
+extern rack::Model* modelNip;
+extern rack::Model* modelPow;
+extern rack::Model* modelVBNO;

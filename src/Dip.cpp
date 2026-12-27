@@ -1,6 +1,8 @@
 #include "Dip.hpp"
+#include <cstdio>
 #include <rack.hpp>
-#include "DBug.hpp"
+#include "CSModuleWidget.hpp"
+#include "captainssounds.hpp"
 #include "plugin.hpp"
 
 using namespace captainssounds;
