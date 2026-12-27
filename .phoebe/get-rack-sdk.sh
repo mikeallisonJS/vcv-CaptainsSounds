@@ -8,7 +8,8 @@ SHA256=420da2452def7b195f98e3a0650c35f1e0f058a98a71840b4347d3d203618532
 CACHE="${HOME}/.cache/rack-sdk"
 ZIP="${CACHE}/Rack-SDK-${VERSION}-lin-x64.zip"
 
-[ -f Rack-SDK/plugin.mk ] && exit 0
+STAMP=Rack-SDK/.phoebe-sha256
+[ "$(cat "$STAMP" 2>/dev/null)" = "$SHA256" ] && exit 0
 
 mkdir -p "$CACHE"
 if ! echo "${SHA256}  ${ZIP}" | sha256sum -c - >/dev/null 2>&1; then
@@ -16,4 +17,6 @@ if ! echo "${SHA256}  ${ZIP}" | sha256sum -c - >/dev/null 2>&1; then
     echo "${SHA256}  ${ZIP}.$$" | sha256sum -c -
     mv "${ZIP}.$$" "$ZIP"
 fi
+rm -rf Rack-SDK
 unzip -q "$ZIP" -d .
+echo "$SHA256" >"$STAMP"
