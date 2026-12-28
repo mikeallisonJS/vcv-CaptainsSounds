@@ -8,6 +8,7 @@ reviews:
     # is added to skills-lock.json.
     - '!skills-lock.json'
     - '!.agents/skills/ask-matt/**'
+    - '!.agents/skills/catch-up/**'
     - '!.agents/skills/code-review/**'
     - '!.agents/skills/codebase-design/**'
     - '!.agents/skills/diagnosing-bugs/**'
@@ -18,6 +19,8 @@ reviews:
     - '!.agents/skills/handoff/**'
     - '!.agents/skills/implement/**'
     - '!.agents/skills/improve-codebase-architecture/**'
+    - '!.agents/skills/leaving-pr-comments/**'
+    - '!.agents/skills/modernize/**'
     - '!.agents/skills/prototype/**'
     - '!.agents/skills/research/**'
     - '!.agents/skills/setup-matt-pocock-skills/**'
