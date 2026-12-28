@@ -36,7 +36,7 @@ jobs:
             exit 0
           fi
           files=$(gh api "repos/$REPO/pulls/$PR/files" --paginate -q '.[] | .filename, (.previous_filename // empty)')
-          code=$(echo "$files" | grep -Ev '(^(\.agents|\.claude)/|\.md$|^renovate\.json$|^\.github/workflows/renovate\.yml$|^LICENSE$)' || true)
+          code=$(echo "$files" | grep -Ev '(^(\.agents|\.claude)/|\.md$|^renovate\.json$|^\.github/workflows/renovate\.yml$|^\.coderabbit\.yaml$|^skills-lock\.json$|^LICENSE$)' || true)
           if [ -n "$code" ]; then
             echo "build=true" >> "$GITHUB_OUTPUT"
           else
@@ -103,7 +103,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.build == 'true'
     name: mac
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
