@@ -42,6 +42,13 @@
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
+    "frontend-design": {
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
     "grill-me": {
       "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
       "computedHash": "ab1acb9fbd9eaee03da254abb8a8de228d1e7a07475fe959da4a5eefa34ea4b9",
@@ -68,6 +75,13 @@
       "computedHash": "1b0bcb3a4fc86b2fd3ced50146d519ae7a244097b56c9ae5c806e81654fddafb",
       "skillPath": "skills/productivity/handoff/SKILL.md",
       "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "impeccable": {
+      "commit": "5b8a57f563a217cdae9328ffe7adaae972be7b5c",
+      "computedHash": "d62a3e1c2444b2a21e23bb47384fe38b615616cecafe6026aea2fb78f0b8ed1a",
+      "skillPath": ".agents/skills/impeccable/SKILL.md",
+      "source": "pbakaus/impeccable",
       "sourceType": "github"
     },
     "implement": {

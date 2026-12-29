@@ -101,8 +101,8 @@ again when Phoebe is upgraded. `.phoebe/get-rack-sdk.sh` pins the SDK version an
 
 ## Agent skills
 
-Skills live in `.agents/skills/`, symlinked into `.claude/skills/`, installed from `mattpocock/skills` and `t3dotgg/tstack`
-and pinned by `skills-lock.json`. Don't edit them here; update with `npx skills update -p -y` (the one use of `npx` in this repo).
+Skills live in `.agents/skills/`, symlinked into `.claude/skills/`, installed from `mattpocock/skills`, `t3dotgg/tstack`,
+`anthropics/skills` (`frontend-design`) and `pbakaus/impeccable`, and pinned by `skills-lock.json`. Don't edit them here; update with `npx skills update -p -y` (the one use of `npx` in this repo).
 A skill added to the lock also needs its line in `.coderabbit.yaml`.
 
 ### Issue tracker
