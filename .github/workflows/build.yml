@@ -36,11 +36,11 @@ jobs:
             exit 0
           fi
           files=$(gh api "repos/$REPO/pulls/$PR/files" --paginate -q '.[] | .filename, (.previous_filename // empty)')
-          code=$(echo "$files" | grep -Ev '(^(\.agents|\.claude)/|\.md$|^renovate\.json$|^\.github/workflows/renovate\.yml$|^\.coderabbit\.yaml$|^skills-lock\.json$|^LICENSE$)' || true)
+          code=$(echo "$files" | grep -Ev '(^(\.agents|\.claude)/|\.md$|^renovate\.json$|^\.github/workflows/(renovate|rerun-unacquired)\.yml$|^\.coderabbit\.yaml$|^skills-lock\.json$|^LICENSE$)' || true)
           if [ -n "$code" ]; then
             echo "build=true" >> "$GITHUB_OUTPUT"
           else
-            echo "Only docs or Renovate config changed; skipping plugin builds."
+            echo "Only docs, Renovate or CI-retry config changed; skipping plugin builds."
             echo "build=false" >> "$GITHUB_OUTPUT"
           fi
 

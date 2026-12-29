@@ -66,6 +66,10 @@ review.** Each job also builds `examples/dbug-sender`, and lin-x64 runs `make -C
 UBSan, host compiler only). CI builds with `EXTRA_FLAGS=-Werror`, so a warning from any of the four compilers fails it; fix the
 code, don't silence the warning. Reproduce locally with `make EXTRA_FLAGS=-Werror`.
 
+`.github/workflows/rerun-unacquired.yml` re-runs a Build job GitHub cancelled without ever giving it a runner (the
+macOS arm64 pool behind `mac` runs short), up to three attempts. It watches Build by its `name:`, so renaming Build
+means updating it too.
+
 When the Library toolchain moves (new SDK, new GCC/clang), update `RACK_SDK_VERSION` and the container tag in the
 workflow, the SDK version above, and the version and checksum in `.phoebe/get-rack-sdk.sh`.
 
