@@ -1,0 +1,3 @@
+# Impeccable's launchers, stored as upstream stores them: cmd.exe needs CRLF, sh needs LF.
+impeccable.cmd text eol=crlf
+**/skills/impeccable/scripts/impeccable text eol=lf
