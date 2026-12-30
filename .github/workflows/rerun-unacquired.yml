@@ -1,0 +1,98 @@
+# Re-run a Build job GitHub never gave a runner. The macOS arm64 pool behind
+# `mac` (macos-26, used for pull requests; `main` builds on agentx) runs short:
+# the job can sit queued for 15 minutes and then be cancelled by GitHub with
+# no step run, which turns Build red for a change that was never tested. Re-running the job is the whole fix, so this does it
+# without a person. Adapted from mikeallisonJS/cadent's workflow of the same
+# name.
+#
+# Only that case. A job counts when all three hold:
+#
+#   - its conclusion is `cancelled`,
+#   - it ran no step, and
+#   - it carries GitHub's own annotation, "The job was not acquired by Runner
+#     of type hosted even after multiple attempts".
+#
+# The annotation is what separates it from the other ways a job ends
+# cancelled with no step run, none of which a re-run should touch: a person
+# cancelling a run that is still queued ("The run was canceled by @…"), a
+# newer push to the same ref cancelling it through Build's `concurrency`
+# group, and a retired runner label ("The configuration '…' is not
+# supported"), which would be cancelled again every time. It is matched on its
+# wording, so if GitHub rewords it this goes quiet and the run stays red, as
+# it did before.
+#
+# A build or test that fails stays red: nothing here looks at a job that ran a
+# step. One caveat follows from re-running the failed jobs of the run as a set
+# — a lin-x64 or win-x64 job that genuinely failed in the same attempt as a
+# starved `mac` is re-run with it. It fails again unless it was flaky. The
+# `changes` job `mac` needs is not re-run; its result carries over.
+#
+# Capped at three attempts in total, counting any a person started, so an
+# outage that outlasts the retries ends red instead of looping.
+#
+# `workflow_run` always takes this file from the default branch and runs it
+# with the repository's own token, whatever triggered the run it watches, so a
+# pull request from a fork can neither change what it does nor reach the
+# token. It checks out nothing and passes the event's values through `env`.
+
+name: rerun-unacquired
+
+on:
+  workflow_run:
+    workflows: [Build]
+    types: [completed]
+
+permissions:
+  actions: write # re-run the failed jobs of the watched run
+  checks: read # read a job's annotations
+
+jobs:
+  rerun:
+    if: >-
+      contains(fromJSON('["failure", "cancelled"]'), github.event.workflow_run.conclusion)
+      && github.event.workflow_run.run_attempt < 3
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Re-run the jobs no runner picked up
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          set -euo pipefail
+
+          # Somebody may have pressed re-run between the attempt finishing and
+          # this job starting. The run is theirs then.
+          current=$(gh api "repos/$REPO/actions/runs/$RUN" --jq '.run_attempt')
+          if [ "$current" != "$ATTEMPT" ]; then
+            echo "Run $RUN is already on attempt $current; leaving attempt $ATTEMPT alone."
+            exit 0
+          fi
+
+          never_started=$(gh api --paginate \
+            "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100" \
+            --jq '.jobs[] | select(.conclusion == "cancelled" and (.steps | length) == 0) | "\(.id)\t\(.name)"')
+
+          unacquired=()
+          while IFS=$'\t' read -r job name; do
+            [ -n "$job" ] || continue
+            # One line per page of annotations, each `true` or `false`.
+            matched=$(gh api --paginate \
+              "repos/$REPO/check-runs/$job/annotations?per_page=100" \
+              --jq 'any(.[]; .message | contains("was not acquired by Runner"))')
+            case "$matched" in
+              *true*) unacquired+=("$name") ;;
+              *) echo "Not re-running '$name': cancelled before a step ran, but not for want of a runner." ;;
+            esac
+          done <<< "$never_started"
+
+          if [ "${#unacquired[@]}" -eq 0 ]; then
+            echo "No job in attempt $ATTEMPT of run $RUN was left without a runner."
+            exit 0
+          fi
+
+          for name in "${unacquired[@]}"; do
+            echo "::notice::No runner picked up '$name' in attempt $ATTEMPT of run $RUN; re-running the failed jobs."
+          done
+          gh api --method POST "repos/$REPO/actions/runs/$RUN/rerun-failed-jobs"
