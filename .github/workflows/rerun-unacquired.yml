@@ -1,7 +1,7 @@
 # Re-run a Build job GitHub never gave a runner. The macOS arm64 pool behind
-# `mac` (macos-26) runs short: the job can sit queued for 15 minutes and then
-# be cancelled by GitHub with no step run, which turns Build red for a change
-# that was never tested. Re-running the job is the whole fix, so this does it
+# `mac` (macos-26, used for pull requests; `main` builds on agentx) runs short:
+# the job can sit queued for 15 minutes and then be cancelled by GitHub with
+# no step run, which turns Build red for a change that was never tested. Re-running the job is the whole fix, so this does it
 # without a person. Adapted from mikeallisonJS/cadent's workflow of the same
 # name.
 #

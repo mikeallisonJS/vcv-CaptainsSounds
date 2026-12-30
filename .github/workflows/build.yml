@@ -103,8 +103,18 @@ jobs:
     needs: changes
     if: needs.changes.outputs.build == 'true'
     name: mac
-    runs-on: macos-26
+    # A push or dispatch on main builds on agentx, Mike's Mac, which refuses any other job of this repo; pull requests stay
+    # on GitHub's pool (see AGENTS.md, CI).
+    runs-on: ${{ (github.event_name != 'pull_request' && github.ref == 'refs/heads/main') && fromJSON('["self-hosted", "macos", "agentx"]') || 'macos-26' }}
     steps:
+      # agentx: zstd (for make dist) is only in Homebrew. Its default SDK is macOS 27, whose libc++ warns on Rack's
+      # -mmacosx-version-min=10.9 and so fails -Werror; build against the 26 SDK, as hosted macos-26 does.
+      - name: Set up agentx
+        if: runner.environment == 'self-hosted'
+        run: |
+          echo /opt/homebrew/bin >> "$GITHUB_PATH"
+          echo SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk >> "$GITHUB_ENV"
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build mac-x64 and mac-arm64

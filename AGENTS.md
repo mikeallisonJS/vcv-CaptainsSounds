@@ -66,9 +66,12 @@ review.** Each job also builds `examples/dbug-sender`, and lin-x64 runs `make -C
 UBSan, host compiler only). CI builds with `EXTRA_FLAGS=-Werror`, so a warning from any of the four compilers fails it; fix the
 code, don't silence the warning. Reproduce locally with `make EXTRA_FLAGS=-Werror`.
 
-`.github/workflows/rerun-unacquired.yml` re-runs a Build job GitHub cancelled without ever giving it a runner (the
-macOS arm64 pool behind `mac` runs short), up to three attempts. It watches Build by its `name:`, so renaming Build
-means updating it too.
+GitHub's macOS arm64 pool often never gives `mac` a runner. So a push or `workflow_dispatch` on `main` runs `mac` on
+agentx, Mike's self-hosted Mac (`[self-hosted, macos, agentx]`); pull requests stay on hosted `macos-26`. agentx's job hook
+fails any job of this repo but a push or dispatch on `main` before a step runs, because anyone can open a PR that names
+those labels; never route a PR job there. It is set up in Mike's `dev-setup` repo (`machines/agentx.md`).
+`.github/workflows/rerun-unacquired.yml` re-runs a Build job GitHub cancelled without ever giving it a runner, up to
+three attempts. It watches Build by its `name:`, so renaming Build means updating it too.
 
 When the Library toolchain moves (new SDK, new GCC/clang), update `RACK_SDK_VERSION` and the container tag in the
 workflow, the SDK version above, and the version and checksum in `.phoebe/get-rack-sdk.sh`.
