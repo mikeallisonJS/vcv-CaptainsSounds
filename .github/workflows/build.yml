@@ -21,7 +21,7 @@ env:
 
 jobs:
   changes:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     outputs:
       build: ${{ steps.filter.outputs.build }}
     steps:
@@ -48,7 +48,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.build == 'true'
     name: ${{ matrix.platform }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     container: archlinux:base-devel-20261206.0.635019
     strategy:
       fail-fast: false
